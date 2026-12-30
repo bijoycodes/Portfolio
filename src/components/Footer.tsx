@@ -1,57 +1,42 @@
-import { motion } from "framer-motion";
-import { Heart, ArrowUp } from "lucide-react";
+import { ArrowUp } from "lucide-react";
+import { LogoReveal } from "@/components/Logo";
+import { profile } from "@/data";
 
-export const Footer = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+const links = [
+  { label: "GitHub", href: profile.github },
+  { label: "LinkedIn", href: profile.linkedin },
+  { label: "WordPress.org", href: profile.wordpress },
+  { label: "Facebook", href: profile.facebook },
+];
 
-  return (
-    <footer className="relative py-12 border-t border-border">
-      <div className="container mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Logo & Copyright */}
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center">
-              <span className="text-primary font-mono font-bold text-lg">SB</span>
-            </div>
-            <div>
-              <p className="font-medium">Saif Uddin Bijoy</p>
-              <p className="text-sm text-muted-foreground">
-                © {new Date().getFullYear()} All rights reserved
-              </p>
-            </div>
-          </div>
-
-          {/* Made with Love */}
-          <motion.p
-            className="flex items-center gap-2 text-sm text-muted-foreground"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            Made by{" "}
-            <motion.span
-              className="text-red-500 font-semibold"
-              animate={{ scale: [1, 1.2, 1] }}
-              transition={{ duration: 1, repeat: Infinity }}
-            >
-              Bijoy
-            </motion.span>{" "}
-          </motion.p>
-
-          {/* Scroll to Top */}
-          <motion.button
-            onClick={scrollToTop}
-            whileHover={{ scale: 1.1, y: -5 }}
-            whileTap={{ scale: 0.95 }}
-            className="w-10 h-10 rounded-lg glass-card border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors"
-            aria-label="Scroll to top"
-          >
-            <ArrowUp className="w-5 h-5" />
-          </motion.button>
+export const Footer = () => (
+  <footer className="py-16">
+    <div className="wrap flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
+      <div className="flex items-end gap-5">
+        <LogoReveal className="h-20 w-20 shrink-0 md:h-28 md:w-28" />
+        <div>
+          <p className="display-sm text-2xl md:text-3xl">{profile.name}</p>
+          <p className="mt-1 text-muted-foreground">© {new Date().getFullYear()}. Designed and built in Dhaka.</p>
         </div>
       </div>
-    </footer>
-  );
-};
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+        {links.map(({ label, href }) => (
+          <a
+            key={label}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {label}
+          </a>
+        ))}
+        <a href="#top" className="group inline-flex items-center gap-2 font-semibold">
+          Back to top
+          <ArrowUp className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1" />
+        </a>
+      </div>
+    </div>
+  </footer>
+);

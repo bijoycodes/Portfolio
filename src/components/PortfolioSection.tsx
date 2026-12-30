@@ -1,187 +1,109 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { ExternalLink, Github, ArrowUpRight, Zap, BarChart3, Palette } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import type { ReactNode } from "react";
+import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { FilterDemo } from "@/components/demos/FilterDemo";
+import { FlowDemo } from "@/components/demos/FlowDemo";
+import { KeycardDemo } from "@/components/demos/KeycardDemo";
+import { McpDemo } from "@/components/demos/McpDemo";
+import { SwitcherDemo } from "@/components/demos/SwitcherDemo";
+import { WorkLogDemo } from "@/components/demos/WorkLogDemo";
+import { Tilt } from "@/components/motion/Tilt";
+import { WideHeading } from "@/components/motion/WideHeading";
+import { clientWork, plugins, profile } from "@/data";
 
-const projects = [
-  {
-    title: "Anixways.com",
-    subtitle: "Automation & E-commerce",
-    description:
-      "Custom WooCommerce Import & Stock Management Plugin. Automated product imports from supplier APIs with real-time price multipliers and scheduled stock updates.",
-    icon: Zap,
-    tags: ["WooCommerce", "PHP", "REST API", "Automation"],
-    outcome: "Automated 10,000+ product updates daily",
-    color: "primary",
-    link: "https://anixways.com",
-  },
-  {
-    title: "Interviewkickstart.com",
-    subtitle: "Enterprise UX",
-    description:
-      "Backend Integration & Personalized UX. Integrated real-time API data, implemented A/B testing, and delivered geo-location based content for a personalized user journey.",
-    icon: BarChart3,
-    tags: ["WordPress", "JavaScript", "A/B Testing", "API Integration"],
-    outcome: "35% increase in user engagement",
-    color: "success",
-    link: "https://interviewkickstart.com",
-  },
-  {
-    title: "Custom Themes & Plugins",
-    subtitle: "Tailored WordPress & Webflow Development",
-    description:
-      "Developed bespoke WordPress themes and plugins, along with Webflow solutions tailored to unique client requirements. Focus on performance, scalability, and clean code.",
-    icon: Palette,
-    tags: ["WordPress", "Webflow", "Theme Development", "Plugin Development"],
-    outcome: "50+ custom solutions delivered",
-    color: "highlight",
-    link: "#",
-  },
-];
+type Plugin = (typeof plugins)[keyof typeof plugins];
 
-export const PortfolioSection = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+const Tech = ({ items }: { items: string[] }) => (
+  <ul className="flex flex-wrap gap-1.5" aria-label="Built with">
+    {items.map((item) => (
+      <li key={item} className="chip">
+        {item}
+      </li>
+    ))}
+  </ul>
+);
 
-  return (
-    <section id="portfolio" className="relative py-32 overflow-hidden">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 grid-bg opacity-50" />
+const RepoLink = ({ plugin }: { plugin: Plugin }) => (
+  <a href={plugin.url} target="_blank" rel="noopener noreferrer" className="text-link">
+    View code
+    <span className="sr-only"> of {plugin.name} on GitHub</span>
+    <ArrowUpRight className="h-4 w-4" />
+  </a>
+);
 
-      <div className="container mx-auto px-6 relative z-10" ref={ref}>
-        <div className="max-w-6xl mx-auto">
-          {/* Section Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-16"
-          >
-            <span className="text-primary font-mono text-sm mb-4 block">// PORTFOLIO</span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              High-Impact <span className="gradient-text">Case Studies</span>
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              A showcase of projects where code meets business impact
-            </p>
-          </motion.div>
-
-          {/* Projects Grid */}
-          <div className="space-y-8">
-            {projects.map((project, index) => (
-              <motion.div
-                key={project.title}
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.2 + index * 0.1 }}
-              >
-                <div className="glass-card rounded-2xl border border-white/10 overflow-hidden group hover:border-primary/30 transition-all duration-500">
-                  <div className="p-8 lg:p-10">
-                    <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-                      {/* Icon */}
-                      <motion.div
-                        whileHover={{ rotate: 360, scale: 1.1 }}
-                        transition={{ duration: 0.5 }}
-                        className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 ${
-                          project.color === "primary"
-                            ? "bg-primary/20 text-primary"
-                            : project.color === "success"
-                            ? "bg-success/20 text-success"
-                            : "bg-highlight/20 text-highlight"
-                        }`}
-                      >
-                        <project.icon className="w-8 h-8" />
-                      </motion.div>
-
-                      {/* Content */}
-                      <div className="flex-1">
-                        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
-                          <div>
-                            <h3 className="text-2xl font-bold mb-1 group-hover:text-primary transition-colors">
-                              {project.title}
-                            </h3>
-                            <p
-                              className={`font-medium ${
-                                project.color === "primary"
-                                  ? "text-primary"
-                                  : project.color === "success"
-                                  ? "text-success"
-                                  : "text-highlight"
-                              }`}
-                            >
-                              {project.subtitle}
-                            </p>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="self-start lg:self-center"
-                            asChild
-                          >
-                            <a
-                              href={project.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex items-center gap-2"
-                            >
-                              View Project
-                              <ArrowUpRight className="w-4 h-4" />
-                            </a>
-                          </Button>
-                        </div>
-
-                        <p className="text-muted-foreground mb-6">{project.description}</p>
-
-                        {/* Tags */}
-                        <div className="flex flex-wrap gap-2 mb-6">
-                          {project.tags.map((tag) => (
-                            <span key={tag} className="tech-badge">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-
-                        {/* Outcome */}
-                        <div
-                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg ${
-                            project.color === "primary"
-                              ? "bg-primary/10 text-primary"
-                              : project.color === "success"
-                              ? "bg-success/10 text-success"
-                              : "bg-highlight/10 text-highlight"
-                          }`}
-                        >
-                          <span className="font-mono text-sm font-semibold">→ {project.outcome}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
+const PluginCard = ({ plugin, demo, className }: { plugin: Plugin; demo: ReactNode; className: string }) => (
+  <motion.article
+    className={className}
+    initial={{ rotateX: -28, y: 70, opacity: 0, transformPerspective: 1200 }}
+    whileInView={{ rotateX: 0, y: 0, opacity: 1 }}
+    viewport={{ once: true, amount: 0.15 }}
+    transition={{ type: "spring", stiffness: 70, damping: 16 }}
+    style={{ transformOrigin: "50% 100%" }}
+  >
+    <Tilt max={5} className="h-full">
+      <div className="flex h-full flex-col overflow-hidden rounded-3xl bg-card">
+        <div className="bg-[hsl(226_60%_13.5%)]">{demo}</div>
+        <div className="flex flex-1 flex-col gap-4 p-6 sm:p-7">
+          <h3 className="display-sm text-2xl">{plugin.name}</h3>
+          <p className="flex-1 leading-relaxed text-muted-foreground">{plugin.text}</p>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <Tech items={plugin.tech} />
+            <RepoLink plugin={plugin} />
           </div>
-
-          {/* More Projects Link */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.6 }}
-            className="text-center mt-12"
-          >
-            <Button variant="outline" size="lg" asChild>
-              <a
-                href="https://github.com/bijoycodes"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Github className="w-5 h-5 mr-2" />
-                View More on GitHub
-                <ExternalLink className="w-4 h-4 ml-2" />
-              </a>
-            </Button>
-          </motion.div>
         </div>
       </div>
-    </section>
-  );
-};
+    </Tilt>
+  </motion.article>
+);
+
+export const PortfolioSection = () => (
+  <section id="portfolio" className="py-20 lg:py-28">
+    <div className="wrap">
+      <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+        <WideHeading lines={["Plugins on", "my GitHub"]} className="text-[clamp(2.4rem,6vw,4.75rem)]" />
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" className="text-link pb-2">
+          All repositories
+          <ArrowUpRight className="h-4 w-4" />
+        </a>
+      </div>
+
+      {/* Featured plugin */}
+      <article className="mt-10 grid items-center overflow-hidden rounded-3xl bg-card lg:mt-14 lg:grid-cols-[1fr_1.15fr]">
+        <div className="flex flex-col items-start gap-5 p-6 sm:p-10">
+          <h3 className="display-sm text-3xl sm:text-4xl">{plugins.keycard.name}</h3>
+          <p className="max-w-[32rem] text-lg leading-relaxed text-muted-foreground">{plugins.keycard.text}</p>
+          <Tech items={plugins.keycard.tech} />
+          <RepoLink plugin={plugins.keycard} />
+        </div>
+        <div className="order-first h-full bg-[hsl(226_60%_13.5%)] lg:order-none">
+          <KeycardDemo />
+        </div>
+      </article>
+
+      <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
+        <PluginCard plugin={plugins.filter} demo={<FilterDemo />} className="lg:col-span-7" />
+        <PluginCard plugin={plugins.mcp} demo={<McpDemo />} className="lg:col-span-5" />
+        <PluginCard plugin={plugins.switcher} demo={<SwitcherDemo />} className="lg:col-span-5" />
+        <PluginCard plugin={plugins.worklog} demo={<WorkLogDemo />} className="lg:col-span-7" />
+      </div>
+
+      <WideHeading lines={["Client work"]} className="mt-24 text-[clamp(2.2rem,5vw,3.75rem)] lg:mt-32" />
+      <div className="mt-8 divide-y divide-border lg:mt-10">
+        {clientWork.map(({ name, url, text, flow }) => (
+          <article key={name} className="grid gap-7 py-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+            <div>
+              <h3 className="display-sm text-2xl sm:text-3xl">{name}</h3>
+              <p className="mt-3 max-w-[36rem] leading-relaxed text-muted-foreground">{text}</p>
+              <a href={url} target="_blank" rel="noopener noreferrer" className="text-link mt-5">
+                Visit site
+                <span className="sr-only"> of {name}</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+            <FlowDemo steps={flow} />
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+);

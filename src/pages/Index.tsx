@@ -8,12 +8,12 @@ import { Footer } from "@/components/Footer";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
+    <div className="min-h-screen bg-background text-foreground overflow-x-clip">
       <Navigation />
       <main>
         <HeroSection />
-        <AboutSection />
         <PortfolioSection />
+        <AboutSection />
         <SkillsSection />
         <ContactSection />
       </main>

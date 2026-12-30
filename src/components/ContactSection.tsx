@@ -1,337 +1,185 @@
-import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
-import { Mail, Phone, MapPin, Github, Globe, Send, ArrowUpRight, CheckCircle, Linkedin, Facebook } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import emailjs from "@emailjs/browser";
+import { ArrowUpRight, Check, Loader2, Mail, MessageCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { WideHeading } from "@/components/motion/WideHeading";
 import { useToast } from "@/hooks/use-toast";
-import emailjs from "@emailjs/browser";
+import { profile } from "@/data";
+import { logoShapes, toPath } from "@/lib/logo";
 
 const EMAILJS_SERVICE_ID = "service_f7w9mgd";
 const EMAILJS_TEMPLATE_ID = "template_j5b979y";
 const EMAILJS_PUBLIC_KEY = "e-yY2fp51MTiCoj3l";
 
-const contactInfo = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: "bijoycodes@gmail.com",
-    href: "mailto:bijoycodes@gmail.com",
-  },
-  {
-    icon: Phone,
-    label: "Phone",
-    value: "+8801995581952",
-    href: "tel:+8801995581952",
-  },
-  {
-    icon: MapPin,
-    label: "Location",
-    value: "Dhaka, Bangladesh",
-    href: "https://maps.google.com/?q=Dhaka,Bangladesh",
-  },
+const channels = [
+  { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
+  { icon: MessageCircle, label: "WhatsApp", value: "Send a message", href: profile.whatsapp, external: true },
+  { icon: Phone, label: "Phone", value: profile.phone, href: `tel:${profile.phone}` },
 ];
 
-const socialLinks = [
-  {
-    icon: Github,
-    label: "GitHub",
-    href: "https://github.com/bijoycodes",
-  },
-  {
-    icon: Globe,
-    label: "Portfolio",
-    href: "/",
-  },
-  {
-    icon: Linkedin,
-    label: "Linkedin",
-    href: "https://linkedin.com/in/bijoycodes",
-  },
-  {
-    icon: Facebook,
-    label: "Facebook",
-    href: "https://facebook.com/bijoycodes",
-  },
-];
+const dhakaTime = () =>
+  new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: profile.timeZone }).format(
+    new Date(),
+  );
 
-export const ContactSection = () => {
-  const ref = useRef(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+const useDhakaTime = () => {
+  const [time, setTime] = useState(dhakaTime);
+  useEffect(() => {
+    const timer = window.setInterval(() => setTime(dhakaTime()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return time;
+};
+
+const field = "border-input bg-background text-base focus-visible:ring-highlight md:text-base";
+
+const ContactForm = () => {
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setIsSuccess(false);
-
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setStatus("sending");
     try {
-      await emailjs.sendForm(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        formRef.current!,
-        EMAILJS_PUBLIC_KEY
-      );
-
-      setIsSuccess(true);
-      toast({
-        title: "Message sent successfully!",
-        description: "Thank you for reaching out. I'll get back to you soon.",
-      });
-      formRef.current?.reset();
-
-      // Reset success state after 5 seconds
-      setTimeout(() => setIsSuccess(false), 5000);
+      await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form, EMAILJS_PUBLIC_KEY);
+      form.reset();
+      setStatus("sent");
     } catch (error) {
       console.error("EmailJS error:", error);
+      setStatus("idle");
       toast({
-        title: "Failed to send message",
-        description: "Please try again or contact me directly via email.",
+        title: "Your message was not sent",
+        description: `Check your connection and send it again, or write to ${profile.email}.`,
         variant: "destructive",
       });
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   return (
-    <section id="contact" className="relative py-32 overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 grid-bg opacity-30" />
-      <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-primary/5 to-transparent" />
-
-      <div className="container mx-auto px-6 relative z-10" ref={ref}>
-        <div className="max-w-6xl mx-auto">
-          {/* Section Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-16"
-          >
-            <span className="text-primary font-mono text-sm mb-4 block">// CONTACT</span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-4">
-              Let's Build Something <span className="gradient-text">Amazing</span>
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Have a project in mind? Let's discuss how we can work together.
-            </p>
-          </motion.div>
-
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* Contact Info */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="space-y-6"
-            >
-              {/* Info Cards */}
-              <div className="space-y-4">
-                {contactInfo.map((info, index) => (
-                  <motion.a
-                    key={info.label}
-                    href={info.href}
-                    target={info.label === "Location" ? "_blank" : undefined}
-                    rel={info.label === "Location" ? "noopener noreferrer" : undefined}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={isInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ delay: 0.3 + index * 0.1 }}
-                    whileHover={{ x: 10 }}
-                    className="glass-card p-5 rounded-xl border border-white/10 flex items-center gap-4 group cursor-pointer glow-border"
-                  >
-                    <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 transition-colors">
-                      <info.icon className="w-5 h-5 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm text-muted-foreground">{info.label}</p>
-                      <p className="font-medium group-hover:text-primary transition-colors">
-                        {info.value}
-                      </p>
-                    </div>
-                    <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </motion.a>
-                ))}
-              </div>
-
-              {/* Social Links */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: 0.5 }}
-                className="pt-6"
-              >
-                <h3 className="text-sm font-medium text-muted-foreground mb-4">Find me on</h3>
-                <div className="flex gap-4">
-                  {socialLinks.map((social) => (
-                    <motion.a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.1, y: -5 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="w-12 h-12 rounded-xl glass-card border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/30 transition-colors"
-                    >
-                      <social.icon className="w-5 h-5" />
-                    </motion.a>
-                  ))}
-                </div>
-              </motion.div>
-
-              {/* Availability Status */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ delay: 0.6 }}
-                className="glass-card p-6 rounded-xl border border-success/30 bg-success/5"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-3 h-3 bg-success rounded-full animate-pulse" />
-                  <span className="font-medium text-success">Currently available for new projects</span>
-                </div>
-                <p className="text-sm text-muted-foreground mt-2">
-                  Response time: Usually within 24 hours
-                </p>
-              </motion.div>
-            </motion.div>
-
-            {/* Contact Form */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.3 }}
-            >
-              <form
-                ref={formRef}
-                onSubmit={handleSubmit}
-                className="glass-card p-8 rounded-2xl border border-white/10 space-y-6 relative overflow-hidden"
-              >
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="name" className="text-sm font-medium mb-2 block">
-                      Name
-                    </label>
-                    <Input
-                      id="name"
-                      name="name"
-                      placeholder="Your name"
-                      required
-                      className="bg-secondary/50 border-border focus:border-primary"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="text-sm font-medium mb-2 block">
-                      Email
-                    </label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="your@email.com"
-                      required
-                      className="bg-secondary/50 border-border focus:border-primary"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="subject" className="text-sm font-medium mb-2 block">
-                    Subject
-                  </label>
-                  <Input
-                    id="subject"
-                    name="subject"
-                    placeholder="Project inquiry"
-                    required
-                    className="bg-secondary/50 border-border focus:border-primary"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="message" className="text-sm font-medium mb-2 block">
-                    Message
-                  </label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    placeholder="Tell me about your project..."
-                    rows={5}
-                    required
-                    className="bg-secondary/50 border-border focus:border-primary resize-none"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="lg"
-                  className="w-full"
-                  disabled={isSubmitting || isSuccess}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                        className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full mr-2"
-                      />
-                      Sending...
-                    </>
-                  ) : isSuccess ? (
-                    <>
-                      <CheckCircle className="w-5 h-5 mr-2" />
-                      Message Sent!
-                    </>
-                  ) : (
-                    <>
-                      Send Message
-                      <Send className="w-5 h-5 ml-2" />
-                    </>
-                  )}
-                </Button>
-
-                {/* Success Overlay */}
-                {isSuccess && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8 }}
-                    className="absolute inset-0 bg-background/95 backdrop-blur-sm flex flex-col items-center justify-center rounded-2xl"
-                  >
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ type: "spring", delay: 0.1 }}
-                      className="w-20 h-20 rounded-full bg-success/20 flex items-center justify-center mb-4"
-                    >
-                      <CheckCircle className="w-10 h-10 text-success" />
-                    </motion.div>
-                    <motion.h3
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.2 }}
-                      className="text-xl font-bold text-success mb-2"
-                    >
-                      Message Sent Successfully!
-                    </motion.h3>
-                    <motion.p
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 }}
-                      className="text-muted-foreground text-center"
-                    >
-                      Thank you for reaching out. I'll get back to you soon.
-                    </motion.p>
-                  </motion.div>
-                )}
-              </form>
-            </motion.div>
+    <div className="relative overflow-hidden rounded-3xl bg-card p-6 text-foreground sm:p-9">
+      <form onSubmit={onSubmit}>
+        {/* Disabled only after sending: disabled fields are left out of the email */}
+        <fieldset disabled={status === "sent"} className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="name" className="mb-2 block font-medium">
+                Name
+              </label>
+              <Input id="name" name="name" autoComplete="name" required className={field} />
+            </div>
+            <div>
+              <label htmlFor="email" className="mb-2 block font-medium">
+                Email
+              </label>
+              <Input id="email" name="email" type="email" autoComplete="email" required className={field} />
+            </div>
           </div>
+          <div>
+            <label htmlFor="subject" className="mb-2 block font-medium">
+              Subject
+            </label>
+            <Input id="subject" name="subject" required className={field} />
+          </div>
+          <div>
+            <label htmlFor="message" className="mb-2 block font-medium">
+              What do you need built?
+            </label>
+            <Textarea id="message" name="message" rows={6} required className={`${field} resize-none`} />
+          </div>
+          <Button type="submit" variant="primary" size="lg" className="w-full" disabled={status !== "idle"}>
+            {status === "sending" ? (
+              <>
+                <Loader2 className="animate-spin" />
+                Sending
+              </>
+            ) : (
+              "Send message"
+            )}
+          </Button>
+        </fieldset>
+      </form>
+
+      <AnimatePresence>
+        {status === "sent" && (
+          <motion.div
+            role="status"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-card p-8 text-center"
+            initial={{ clipPath: "circle(0% at 50% 92%)" }}
+            animate={{ clipPath: "circle(150% at 50% 92%)" }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <motion.span
+              className="flex h-16 w-16 items-center justify-center rounded-2xl bg-highlight text-background"
+              initial={{ scale: 0, rotate: -120 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.2 }}
+            >
+              <Check className="h-8 w-8" strokeWidth={3} />
+            </motion.span>
+            <p className="display-sm text-2xl">Message sent</p>
+            <p className="max-w-xs text-muted-foreground">I'll reply by email, usually within 24 hours.</p>
+            <Button variant="outline" onClick={() => setStatus("idle")}>
+              Write another
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export const ContactSection = () => {
+  const time = useDhakaTime();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const x = useTransform(scrollYProgress, [0, 1], ["-22%", "26%"]);
+
+  return (
+    <section id="contact" ref={ref} className="relative overflow-hidden bg-primary py-20 text-white lg:py-28">
+      {/* Oversized logo bracket that slides past while scrolling */}
+      <motion.svg
+        viewBox="21 31 38 29"
+        className="absolute -left-[10%] top-[8%] h-[84%] w-[120%] lg:w-[80%]"
+        preserveAspectRatio="xMidYMid slice"
+        style={{ x }}
+        aria-hidden="true"
+      >
+        <path d={toPath(logoShapes.bottom)} fill="hsl(223 90% 52%)" />
+      </motion.svg>
+
+      <div className="wrap relative grid gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+        <div>
+          <WideHeading lines={["Tell me what", "you need built"]} className="text-[clamp(2.3rem,4.9vw,4.1rem)]" />
+          <p className="mt-6 max-w-md text-lg leading-relaxed">
+            I'm available for new projects. It's {time} here in Dhaka, and I usually reply within 24 hours.
+          </p>
+
+          <ul className="mt-10 max-w-md divide-y divide-white/25">
+            {channels.map(({ icon: Icon, label, value, href, external }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                  className="group flex items-center gap-4 py-4"
+                >
+                  <Icon className="h-6 w-6 shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm">{label}</span>
+                    <span className="block truncate text-lg font-semibold">{value}</span>
+                  </span>
+                  <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <ContactForm />
       </div>
     </section>
   );

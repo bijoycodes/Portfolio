@@ -1,182 +1,104 @@
-# Saif Uddin Bijoy - Portfolio
+<p>
+  <img src="public/favicon.svg" width="72" alt="Bijoy logo">
+</p>
 
-A modern, responsive portfolio website showcasing my work as a Team Lead & Full-Stack WordPress Developer with 3+ years of experience delivering 100+ global WordPress solutions.
+# Saif Uddin Bijoy: portfolio
 
-![Portfolio Preview](https://img.shields.io/badge/Status-Live-success)
-![React](https://img.shields.io/badge/React-18.3.1-blue)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.8.3-blue)
-![Vite](https://img.shields.io/badge/Vite-7.3.1-purple)
+My portfolio as a full-stack developer and team lead. Live at **<https://bijoydev.vercel.app>**.
 
-## 🚀 Features
+![The home page: the headline next to the logo in 3D](public/og.png)
 
-- **Modern Design**: Clean, professional UI with smooth animations using Framer Motion
-- **Responsive Layout**: Fully responsive design that works seamlessly across all devices
-- **Dark Mode**: Built-in dark theme for comfortable viewing
-- **Interactive Sections**:
-  - Hero section with animated Lottie graphics
-  - About section highlighting skills and experience
-  - Projects showcase with detailed case studies
-  - Contact form with EmailJS integration
-  - Social media links and professional profiles
-- **Performance Optimized**: Built with Vite for lightning-fast load times
-- **SEO Friendly**: Proper meta tags and semantic HTML structure
+Built with React 18, TypeScript, Vite, Tailwind CSS, Three.js and Framer Motion.
 
-## 🛠️ Tech Stack
+## Run it
 
-### Core Technologies
-- **React 18.3.1** - Modern UI library
-- **TypeScript 5.8.3** - Type-safe JavaScript
-- **Vite 7.3.1** - Next-generation frontend tooling
-
-### UI & Styling
-- **Tailwind CSS 3.4.17** - Utility-first CSS framework
-- **shadcn/ui** - High-quality React components
-- **Framer Motion 12.26.1** - Animation library
-- **Lucide React** - Beautiful icon library
-- **Lottie React** - Lightweight animations
-
-### Form & Data
-- **React Hook Form 7.61.1** - Performant form validation
-- **EmailJS** - Email service integration
-- **Zod 3.25.76** - Schema validation
-
-### Additional Libraries
-- **React Router DOM 6.30.1** - Client-side routing
-- **TanStack Query 5.83.0** - Data fetching and caching
-- **next-themes** - Theme management
-
-## 📦 Installation
-
-### Prerequisites
-- Node.js (v16 or higher)
-- npm or yarn
-
-### Setup
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/bijoycodes/portfolio.git
-   cd portfolio
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Configure EmailJS** (Optional - for contact form)
-   
-   Update the EmailJS credentials in `src/components/ContactSection.tsx`:
-   ```typescript
-   const EMAILJS_SERVICE_ID = "your_service_id";
-   const EMAILJS_TEMPLATE_ID = "your_template_id";
-   const EMAILJS_PUBLIC_KEY = "your_public_key";
-   ```
-
-4. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-   The site will be available at `http://localhost:8080`
-
-## 🔧 Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run build:dev` - Build in development mode
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
-
-## 📁 Project Structure
-
-```
-portfolio/
-├── public/              # Static assets
-├── src/
-│   ├── components/      # React components
-│   │   ├── ui/         # shadcn/ui components
-│   │   ├── HeroSection.tsx
-│   │   ├── AboutSection.tsx
-│   │   ├── ProjectsSection.tsx
-│   │   └── ContactSection.tsx
-│   ├── hooks/          # Custom React hooks
-│   ├── lib/            # Utility functions
-│   ├── App.tsx         # Main application component
-│   └── main.tsx        # Application entry point
-├── index.html          # HTML template
-├── vite.config.ts      # Vite configuration
-├── tailwind.config.ts  # Tailwind CSS configuration
-└── tsconfig.json       # TypeScript configuration
-```
-
-## 🚀 Deployment
-
-### Build for Production
+You need Node.js 20.19 or newer.
 
 ```bash
-npm run build
+git clone https://github.com/bijoycodes/Portfolio.git
+cd Portfolio
+npm install
+npm run dev      # http://localhost:8080
 ```
 
-The optimized production build will be in the `dist` folder.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build in `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run lint` | ESLint |
 
-### Deployment Options
+Every push to `main` is deployed by Vercel.
 
-This project can be deployed to various platforms:
+## Change the content
 
-- **Vercel** (Recommended)
-  ```bash
-  npm install -g vercel
-  vercel
-  ```
+| What | Where |
+| --- | --- |
+| Links, projects, client work, experience, stack | `src/data.ts` |
+| Headings and intro text | The section's file in `src/components/` |
+| Colours | CSS variables at the top of `src/index.css` |
+| Photo | `src/assets/bijoy.jpg` |
+| Page title, description, share image, search data | `index.html` and `public/og.png` |
 
-- **GitHub Pages**
-  - Update `vite.config.ts` with your base path
-  - Use `gh-pages` package for deployment
+## Sections
 
-## 🎨 Customization
+| Section | File | What moves |
+| --- | --- | --- |
+| Header | `Navigation.tsx` | Active link, scroll progress, full-screen menu on phones |
+| Hero | `HeroSection.tsx`, `three/scene.ts` | The logo in real-time 3D |
+| Work | `PortfolioSection.tsx`, `demos/` | A small working demo for each plugin |
+| About | `AboutSection.tsx` | Photo with depth, numbers that count up, timeline that fills on scroll |
+| Stack | `SkillsSection.tsx` | Four 3D layers that open on scroll and on click |
+| Contact | `ContactSection.tsx` | Form, live time in Dhaka |
+| Footer | `Footer.tsx` | Logo that builds itself |
+| 404 page | `pages/NotFound.tsx` | Logo with a loose bracket |
 
-### Update Personal Information
+### The 3D logo
 
-1. **Contact Details**: Edit `src/components/ContactSection.tsx`
-2. **About Section**: Edit `src/components/AboutSection.tsx`
-3. **Projects**: Edit `src/components/ProjectsSection.tsx`
-4. **Meta Tags**: Edit `index.html` for SEO information
+- The cursor blinks, then the two brackets fly in and lock on to it.
+- Move the mouse to tilt it, drag to turn it, click to burst it. It comes apart on scroll.
+- Three.js loads after the text, and rendering stops when the hero is off screen.
+- Without WebGL, the flat logo is shown.
 
-### Theme Customization
+### Shared animation parts
 
-Modify colors and styles in `tailwind.config.ts`:
+`src/components/motion/` has `WideHeading` (letters stretch from narrow to wide), `Tilt` (turns towards the mouse), `CountUp` and `useAutoplay` (runs a demo only while it is on screen, and stops when the visitor takes over).
 
-```typescript
-theme: {
-  extend: {
-    colors: {
-      primary: "your-color",
-      // ... other colors
-    }
-  }
-}
-```
+If the visitor's system asks for reduced motion, the 3D logo is a still picture, the demos do not play by themselves and elements do not slide or turn.
 
-## 📧 Contact
+Do not animate `height` to `"auto"` with Framer Motion here. It resets the scroll position and stops links that jump to a section.
 
-- **Email**: bijoycodes@gmail.com
-- **Phone**: +8801995581952
-- **Location**: Dhaka, Bangladesh
-- **GitHub**: [@bijoycodes](https://github.com/bijoycodes)
-- **LinkedIn**: [bijoycodes](https://linkedin.com/in/bijoycodes)
+## Logo
 
-## 📄 License
+The mark is a **B** made of a text cursor and two code brackets. Each bracket is also a V on its side, because *Bijoy* means victory.
 
-This project is open source and available under the [MIT License](LICENSE).
+| File | Use |
+| --- | --- |
+| `public/brand/logo-on-dark.svg`, `logo-on-light.svg` | Mark with the name |
+| `public/brand/mark-on-dark.svg`, `mark-on-light.svg` | Mark only |
+| `public/brand/mark-white.svg`, `mark-black.svg` | One colour |
+| `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` | Browser and app icons |
 
-## 🙏 Acknowledgments
+| Colour | On dark | On light |
+| --- | --- | --- |
+| Cursor | `#F2F5FF` | `#0A1433` |
+| Top bracket | `#3D7BFF` | `#2563FF` |
+| Bottom bracket | `#FFB020` | `#FF9F0A` |
 
-- Design inspiration from modern portfolio trends
-- Icons by [Lucide](https://lucide.dev)
-- UI components by [shadcn/ui](https://ui.shadcn.com)
-- Animations by [Framer Motion](https://www.framer.com/motion)
+On the site, the logo is drawn from the points in `src/lib/logo.ts`, in 2D and in 3D. If you change the shape there, update the files in `public/` too.
 
----
+The typeface is [Archivo](https://fonts.google.com/specimen/Archivo), served from the site itself.
 
-**Built with ❤️ by Saif Uddin Bijoy**
+## Contact form
+
+The form sends email with [EmailJS](https://www.emailjs.com). The service, template and public key are at the top of `src/components/ContactSection.tsx`. The template receives `name`, `email`, `subject` and `message`.
+
+## Contact
+
+- Email: bijoycodes@gmail.com
+- GitHub: [@bijoycodes](https://github.com/bijoycodes)
+- LinkedIn: [bijoycodes](https://www.linkedin.com/in/bijoycodes/)
+
+## License
+
+MIT
