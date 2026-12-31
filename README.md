@@ -60,7 +60,7 @@ Every push to `main` is deployed by Vercel.
 | Education | `Education.tsx` | Glass cards that turn towards the mouse |
 | Contact | `Contact.tsx` | Glass on the space background, without a solid colour. Behind it the lit edge of a planet rises on scroll and the gold bar travels over it. Form tilts into place, live time in Dhaka |
 | Footer | `Footer.tsx` | One glass panel: logo that builds itself, five page links, profile icons and back to top. Kept short on purpose |
-| CV page | `pages/Cv.tsx` | At `/cv`, opened with "View my CV" in the hero. A plain, professional CV on one glass panel, without images or client projects, and a button that downloads it |
+| CV page | `pages/Cv.tsx` | At `/cv`, opened with "View my CV" in the hero. A plain, professional CV on one glass panel, without images or client projects, and a button that downloads it. One column: name, job title and contacts above a line, then company, roles with dates on the right, projects, skills in two columns, education |
 | 404 page | `pages/NotFound.tsx` | Logo with its bar sliding off |
 
 ### The CV and its PDF

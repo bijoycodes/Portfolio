@@ -300,12 +300,12 @@ export const learning = { when: "Now", title: "Laravel, AI and automation", plac
 export const cv = {
   title: "Full-Stack Developer and Team Lead",
   summary:
-    "Full-stack developer and team lead with 4+ years of experience and more than 100 completed projects for international clients. I build custom WordPress plugins, WooCommerce solutions, React web apps and React Native mobile apps, and connect them to other systems through APIs. I lead a development team, still write code every day, and take projects from requirements to deployment.",
+    "Full-stack developer and team lead with 4+ years of experience and more than 100 projects for international clients. I build custom WordPress plugins, WooCommerce solutions, React web apps and React Native mobile apps, and connect them to other systems through APIs. I lead a development team, still write code myself, and take projects from requirements to deployment.",
+  // Company first, then every role there with its dates
   jobs: [
     {
-      when: "2023 to present",
-      title: "Full Stack Developer and Head of the Custom Development Team",
-      place: "Forazitech, Dhaka",
+      place: "Forazitech",
+      roles: [{ title: "Full Stack Developer and Head of the Custom Development Team", when: "2023 - Present" }],
       points: [
         "Lead the custom development team: assign tasks, review the work and solve technical issues.",
         "Develop custom WordPress plugins, themes, WooCommerce solutions and REST API integrations for international clients.",
@@ -315,31 +315,36 @@ export const cv = {
       ],
     },
     {
-      when: "2022 to 2023",
-      title: "WordPress Developer",
       place: "BdCalling",
+      roles: [
+        { title: "WordPress Developer", when: "2022 - 2023" },
+        { title: "Key Account Manager", when: "6 months, in the same period" },
+      ],
       points: [
         "Managed several WordPress projects from requirements through development to final delivery.",
-        "Worked as Key Account Manager for six months: client communication, requirements, project planning and delivery.",
+        "Looked after client accounts: communication, requirements, project planning and delivery.",
         "Worked with developers and clients to solve technical and project problems.",
       ],
     },
   ],
   projects: [
     { ...plugins.keycard, text: "Connects AI apps such as Claude Code, Cursor and ChatGPT to a WordPress site over MCP. 18 tools, a separate key for every app, and a log of every action." },
-    { ...plugins.mcp, text: "Gives AI clients read access to WooCommerce products and orders through one REST endpoint." },
+    { ...plugins.mcp, text: "Lets AI clients read WooCommerce products and orders through one REST endpoint." },
     { ...plugins.filter, text: "Filters products by category, price and attributes without a page reload." },
     { ...plugins.worklog, text: "Daily work log for teams inside WordPress, with a list, a calendar and CSV export." },
     { ...plugins.switcher, text: "Lets an administrator see the site as another user, and switch back with one click." },
   ],
   skills: [
-    { name: "Languages", items: "PHP, JavaScript (ES6+), TypeScript, Python, SQL, HTML, CSS" },
-    { name: "WordPress", items: "Plugin and theme development, WooCommerce, REST API, Elementor widgets" },
-    { name: "Web and mobile", items: "React, React Native, Tailwind CSS, Sass, GSAP, Webflow, Framer" },
-    { name: "Backend and hosting", items: "REST APIs, API integrations, MySQL, cPanel, VPS" },
-    { name: "AI and automation", items: "MCP servers, chatbots, RAG systems, n8n, Zapier" },
+    { name: "WordPress and WooCommerce", items: "Custom plugins, themes, Elementor widgets, REST API" },
+    { name: "Frontend Development", items: "JavaScript (ES6+), TypeScript, React, Tailwind CSS, Sass, GSAP, HTML, CSS" },
+    { name: "Backend and APIs", items: "PHP, Python, REST APIs, integrations with other systems" },
+    { name: "Mobile Development", items: "React Native apps for iPhone and Android" },
+    { name: "Databases and Hosting", items: "MySQL, SQL, cPanel, VPS" },
+    { name: "Website Builders", items: "Webflow, Framer, Elementor" },
+    { name: "AI and Automation", items: "MCP servers, chatbots, RAG systems, n8n, Zapier" },
+    { name: "Team Leadership", items: "Task planning, reviews, client communication, delivery" },
     { name: "Tools", items: "Git, GitHub, Postman, ClickUp, Cursor, Claude Code" },
-    { name: "Learning now", items: "Laravel, AI and automation" },
+    { name: "Currently Learning", items: "Laravel, AI and automation" },
   ],
 };
 
