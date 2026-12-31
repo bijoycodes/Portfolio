@@ -1,14 +1,20 @@
 import { lazy, Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FileText } from "lucide-react";
+import { CountUp } from "@/components/motion/CountUp";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { useAutoplay } from "@/components/motion/useAutoplay";
 import { PlanetSpot } from "@/components/PlanetSpot";
 import { Button } from "@/components/ui/button";
-import { offers, profile } from "@/data";
+import { facts, morePlugins, offers, plugins, profile } from "@/data";
 
 // Three.js is large, so the text is on screen before it loads
 const HeroCanvas = lazy(() => import("@/components/three/HeroCanvas"));
+
+const numbers = [
+  ...facts,
+  { value: Object.keys(plugins).length + morePlugins.length, suffix: "", label: "plugins on GitHub" },
+];
 
 const SECONDS = 4.5; // time for each offer
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -46,14 +52,13 @@ export const Hero = () => {
       ref={ref}
       className="relative flex min-h-[max(100svh,660px)] items-end overflow-hidden lg:items-center"
     >
-      <PlanetSpot kind="storm" moon drift={[14, 18]} className="absolute -bottom-16 -right-24 hidden w-80 lg:block" />
-      <PlanetSpot kind="crater" ring="bands" drift={[190, 14]} className="absolute left-[70%] top-[15%] hidden w-11 lg:block" />
+      <PlanetSpot kind="crater" ring="bands" drift={[24, 10]} className="absolute left-1/2 top-[14%] hidden w-9 lg:block" />
       <Suspense fallback={null}>
         <HeroCanvas />
       </Suspense>
 
       {/* Lets the pointer through to the 3D name, except on the text and buttons */}
-      <div className="wrap pointer-events-none relative pb-24 pt-[46svh] lg:py-28">
+      <div className="wrap pointer-events-none relative pb-24 pt-[43svh] lg:pb-12 lg:pt-28">
         <div className="lg:w-[52%]">
           <h1 className="display text-[clamp(1.6rem,8.3vw,4rem)] lg:text-[clamp(2.6rem,4.2vw,4.25rem)]">
             <span className="sr-only">I build WordPress plugins, web apps, mobile apps and AI tools</span>
@@ -69,7 +74,7 @@ export const Hero = () => {
           </h1>
 
           <motion.div
-            className="pointer-events-auto mt-4 max-w-[34rem]"
+            className="pointer-events-auto mt-4 flex max-w-[34rem] flex-col"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 1.2, ease }}
@@ -92,11 +97,30 @@ export const Hero = () => {
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-lg leading-relaxed text-muted-foreground lg:text-xl lg:leading-relaxed">
-              I'm {profile.name}, a full-stack developer in Dhaka. I lead a custom development team, and I still write code
-              myself.
+            <div className="mt-2 grid text-lg font-semibold leading-snug [&>*]:[grid-area:1/1]">
+              <AnimatePresence initial={false}>
+                <motion.p
+                  key={step}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.5, delay: 0.2, ease } }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                >
+                  {offers[step].text}
+                </motion.p>
+              </AnimatePresence>
+              {/* Keep the height of the longest one, so nothing below moves */}
+              {offers.map(({ name, text }) => (
+                <p key={name} className="invisible" aria-hidden="true">
+                  {text}
+                </p>
+              ))}
+            </div>
+            {/* On phones the buttons come first, so they are on the first screen */}
+            <p className="order-1 mt-6 leading-relaxed text-muted-foreground lg:order-none lg:mt-3 lg:text-lg lg:leading-relaxed">
+              I'm {profile.name}, a full-stack developer in Dhaka. I lead a custom development team, still write code myself,
+              and work with clients around the world.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Magnetic>
                 <Button variant="primary" size="lg" asChild>
                   <a href="#portfolio">See my work</a>
@@ -111,6 +135,16 @@ export const Hero = () => {
                 </Button>
               </Magnetic>
             </div>
+            <dl className="order-1 mt-8 flex gap-6 sm:gap-10">
+              {numbers.map(({ value, suffix, label }) => (
+                <div key={label} className="flex flex-col-reverse justify-end">
+                  <dt className="mt-1 max-w-[8.5rem] text-sm leading-snug text-muted-foreground [text-wrap:balance]">{label}</dt>
+                  <dd className="display text-2xl lg:text-3xl">
+                    <CountUp to={value} suffix={suffix} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </motion.div>
         </div>
       </div>

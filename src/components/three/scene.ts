@@ -22,13 +22,14 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
 import { bar, box, letters } from "@/lib/wordmark";
+import { createGlobe, type GlobeColours } from "./globe";
 
 const [X, Y, WIDTH, HEIGHT] = box;
 const DEPTH = 46;
 const BITS = 48; // small bars in orbit around the name
 const TAU = Math.PI * 2;
 
-export type SceneColours = { main: string; gold: string };
+export type SceneColours = GlobeColours;
 export type HeroScene = { setColours: (colours: SceneColours) => void; dispose: () => void };
 
 type Piece = {
@@ -60,8 +61,14 @@ const extrude = (d: string) => {
   return geometry;
 };
 
-/** The name in 3D. Letters turn towards the pointer, spin when clicked and drift apart on scroll. */
-export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours, still: boolean): HeroScene => {
+/** The name in 3D in front of a globe. Letters turn towards the pointer, spin when clicked and drift apart on scroll. */
+export const createHeroScene = (
+  canvas: HTMLCanvasElement,
+  colours: SceneColours,
+  still: boolean,
+  /** Called with the place of Dhaka on the canvas in px */
+  onPin: (x: number, y: number) => void,
+): HeroScene => {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = NeutralToneMapping;
@@ -85,6 +92,8 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
 
   const word = new Group();
   scene.add(word);
+  const globe = createGlobe(colours, renderer.getPixelRatio());
+  scene.add(globe.group);
 
   const pieces: Piece[] = [];
   const addPiece = (mesh: Mesh, start: number, isBar: boolean) => {
@@ -127,6 +136,9 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
   let viewWidth = 1;
   let viewHeight = 1;
   let scale = 1;
+  let radius = 1; // of the globe
+  let away = 0;
+  const pinPlace = new Vector3();
   let baseX = 0;
   let baseY = 0;
   const resize = () => {
@@ -138,10 +150,18 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
     viewHeight = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2));
     viewWidth = viewHeight * camera.aspect;
     const wide = w >= 1024;
-    // Beside the text on large screens, above it on small ones
-    scale = Math.min((viewWidth * (wide ? 0.27 : 0.6)) / WIDTH, (viewHeight * 0.3) / HEIGHT);
+    // Beside the text on large screens, above it on small ones. There the canvas is taller than the screen.
+    const screen = viewHeight * Math.min(1, window.innerHeight / h);
+    radius = wide ? Math.min(viewWidth * 0.19, screen * 0.34) : Math.min(viewWidth * 0.36, screen * 0.145);
     baseX = wide ? viewWidth * 0.245 : 0;
-    baseY = viewHeight * (wide ? 0.05 : 0.27);
+    baseY = wide ? viewHeight * -0.03 : viewHeight / 2 - screen * 0.255;
+    scale = (radius * 1.2) / WIDTH;
+    // The globe stands behind the name. It is larger there, so it looks as large as `radius`.
+    away = radius * 1.35;
+    const further = (camera.position.z + away) / camera.position.z;
+    globe.group.scale.setScalar(radius * further);
+    globe.group.position.set(baseX * further, baseY * further, -away);
+    globe.resize((radius / viewHeight) * h);
     word.scale.setScalar(scale);
   };
 
@@ -235,8 +255,18 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
       );
     });
 
-    // A tilted belt: in front it passes below the name, at the back above it
-    const belt = WIDTH * scale;
+    // Swings from side to side, so Bangladesh always stays in view
+    globe.turning.rotation.set(
+      -0.12 - smooth.y * 0.1 + scroll * 0.4,
+      (still ? 0 : Math.sin(time * 0.16) * 0.3) + smooth.x * 0.22 - scroll * 0.6,
+      0,
+    );
+    globe.update(time, still ? 1 : ease * 0.6, still);
+    globe.pin.getWorldPosition(pinPlace).project(camera);
+    onPin(((pinPlace.x + 1) / 2) * canvas.clientWidth, ((1 - pinPlace.y) / 2) * canvas.clientHeight);
+
+    // A tilted belt around the globe: in front it passes below the name, at the back it is hidden
+    const belt = (radius * 1.12) / 0.655;
     const tilt = 0.5 - smooth.y * 0.12;
     const onBelt = (angle: number, reach: number, target: Vector3) => {
       const near = Math.sin(angle) * reach;
@@ -254,7 +284,7 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
       dummy.rotateX(bit.turn + time * bit.speed);
       dummy.position.x += baseX;
       dummy.position.y += baseY + bit.rise * belt;
-      dummy.scale.setScalar(bit.size * scale * 80 * MathUtils.smoothstep(time, 0.6 + i * 0.02, 1.8 + i * 0.02));
+      dummy.scale.setScalar(bit.size * radius * 0.2 * MathUtils.smoothstep(time, 0.6 + i * 0.02, 1.8 + i * 0.02));
       dummy.updateMatrix();
       bits[i % 2].setMatrixAt(i >> 1, dummy.matrix);
     });
@@ -298,6 +328,7 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
     setColours: (next) => {
       targetMain.set(next.main);
       targetGold.set(next.gold);
+      globe.setColours(next);
       if (still) draw(0);
     },
     dispose: () => {
@@ -310,6 +341,7 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
       pieces.forEach(({ mesh }) => mesh.geometry.dispose());
       bits.forEach((mesh) => mesh.dispose());
       bitGeometry.dispose();
+      globe.dispose();
       lacquer.dispose();
       metal.dispose();
       room.dispose();

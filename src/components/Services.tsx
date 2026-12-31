@@ -84,7 +84,10 @@ export const Services = () => (
         </ul>
       </div>
 
-      <FlipHeading lines={["How a project goes"]} className="mt-24 text-[clamp(1.75rem,4vw,3.4rem)] lg:mt-32" />
+      <div className="relative mt-24 lg:mt-32">
+        <PlanetSpot kind="storm" moon drift={[40, 6]} className="absolute -top-16 right-16 hidden w-32 lg:block" />
+        <FlipHeading lines={["How a project goes"]} className="text-[clamp(1.75rem,4vw,3.4rem)]" />
+      </div>
       <Steps />
     </div>
   </section>

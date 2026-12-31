@@ -55,12 +55,12 @@ export const nav: { label: string; id: string; inBar?: boolean }[] = [
   { label: "Contact", id: "contact" },
 ];
 
-/** The first screen. `headline` follows "I build". */
+/** The first screen. `headline` follows "I build", `text` stands below it. */
 export const offers = [
-  { name: "Plugins", headline: "WordPress plugins" },
-  { name: "Web apps", headline: "web apps" },
-  { name: "Mobile apps", headline: "mobile apps" },
-  { name: "AI tools", headline: "AI tools" },
+  { name: "Plugins", headline: "WordPress plugins", text: "For jobs that no ready-made plugin does, with their own admin screens, shortcodes and REST endpoints." },
+  { name: "Web apps", headline: "web apps", text: "In React, TypeScript and Tailwind CSS, from a single dynamic page to a full web app." },
+  { name: "Mobile apps", headline: "mobile apps", text: "For iPhone and Android in React Native, from one codebase, connected to your website." },
+  { name: "AI tools", headline: "AI tools", text: "MCP servers that let AI apps work with your site, chatbots, RAG systems and automatic workflows." },
 ];
 
 /** Section "What I can do for you". The names also run on the moving band. */
@@ -199,6 +199,7 @@ export const morePlugins: Plugin[] = [
   },
 ];
 
+/** In the section about me, and on the first screen together with the number of plugins */
 export const facts = [
   { value: 4, suffix: "+", label: "years building for the web" },
   { value: 100, suffix: "+", label: "projects completed" },
