@@ -57,7 +57,7 @@ Every push to `main` is deployed by Vercel.
 | Stack | `Stack.tsx` | A 3D drum of tools. Drag it, or pick a group |
 | Education | `Education.tsx` | Glass cards that turn towards the mouse |
 | Contact | `Contact.tsx` | Section grows to full width, form tilts into place, live time in Dhaka |
-| Footer | `Footer.tsx` | Logo that builds itself, links to every page section, plugin and profile, email with a copy button, live time in Dhaka |
+| Footer | `Footer.tsx` | One glass panel: logo that builds itself, five page links, profile icons and back to top. Kept short on purpose |
 | 404 page | `pages/NotFound.tsx` | Logo with its bar sliding off |
 
 ### Colours and light or dark mode

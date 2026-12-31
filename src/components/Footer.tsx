@@ -1,28 +1,34 @@
-import { useEffect, useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowUp, ArrowUpRight, Check, Copy } from "lucide-react";
+import { ArrowUp, Facebook, Github, Linkedin } from "lucide-react";
+import { siWordpress } from "simple-icons";
 import { Magnetic } from "@/components/motion/Magnetic";
-import { Button } from "@/components/ui/button";
-import { morePlugins, nav, plugins, profile } from "@/data";
-import { useDhakaTime } from "@/hooks/use-dhaka-time";
+import { nav, profile } from "@/data";
 import { bar, box, letters } from "@/lib/wordmark";
 
+const WordPress = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+    <path d={siWordpress.path} />
+  </svg>
+);
+
 const profiles = [
-  { label: "GitHub", href: profile.github },
-  { label: "LinkedIn", href: profile.linkedin },
-  { label: "WordPress.org", href: profile.wordpress },
-  { label: "Facebook", href: profile.facebook },
+  { label: "GitHub", href: profile.github, icon: Github },
+  { label: "LinkedIn", href: profile.linkedin, icon: Linkedin },
+  { label: "WordPress.org", href: profile.wordpress, icon: WordPress },
+  { label: "Facebook", href: profile.facebook, icon: Facebook },
 ];
 
-const spring = { type: "spring", stiffness: 120, damping: 14 } as const;
-const link = "inline-block py-1.5 text-muted-foreground transition-colors hover:text-foreground";
-const external = { target: "_blank", rel: "noopener noreferrer" };
+// The rest is in the header. Contact details are in the section right above.
+const shown = ["portfolio", "apps", "services", "experience", "contact"];
+const links = nav.filter(({ id }) => shown.includes(id));
 
-/** The logo builds itself: letters rise, then the bar drops on to the i and the j */
+const spring = { type: "spring", stiffness: 120, damping: 14 } as const;
+
+/** The logo builds itself: letters rise, then the bar drops on to the i and the j. Letters jump under the mouse. */
 const GrowingLogo = () => (
   <motion.svg
     viewBox={box.join(" ")}
-    className="w-full max-w-[15rem] overflow-visible"
+    className="w-44 overflow-visible sm:w-52 lg:w-36 xl:w-52"
     role="img"
     aria-label="Bijoy"
     initial="hidden"
@@ -36,6 +42,7 @@ const GrowingLogo = () => (
         fill="var(--logo)"
         variants={{ hidden: { y: 90, opacity: 0 }, show: { y: 0, opacity: 1 } }}
         transition={{ ...spring, delay: i * 0.07 }}
+        whileHover={{ y: -14, transition: { type: "spring", stiffness: 400, damping: 10 } }}
       />
     ))}
     <motion.rect
@@ -51,127 +58,59 @@ const GrowingLogo = () => (
   </motion.svg>
 );
 
-const CopyEmail = () => {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = window.setTimeout(() => setCopied(false), 2000);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  return (
-    <button
-      type="button"
-      onClick={() =>
-        navigator.clipboard
-          .writeText(profile.email)
-          .then(() => setCopied(true))
-          // Without clipboard access the email link next to it still works
-          .catch(() => undefined)
-      }
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-      aria-label={copied ? "Email address copied" : "Copy email address"}
-    >
-      {copied ? <Check className="h-4 w-4 text-brand" /> : <Copy className="h-4 w-4" />}
-    </button>
-  );
-};
-
-const Column = ({ title, className, children }: { title: string; className?: string; children: ReactNode }) => (
-  <div className={className}>
-    <h2 className="display-sm mb-3 text-lg">{title}</h2>
-    <ul>{children}</ul>
-  </div>
-);
-
-export const Footer = () => {
-  const time = useDhakaTime();
-
-  return (
-    <footer className="pb-24 pt-16 lg:pb-10 lg:pt-24">
-      <div className="wrap">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-[1.7fr_0.7fr_1.25fr_1.25fr] lg:gap-x-12">
-          <div className="col-span-2 lg:col-span-1">
+export const Footer = () => (
+  <footer className="pb-24 pt-16 lg:pb-8 lg:pt-24">
+    <div className="wrap">
+      <div className="glass rounded-[1.75rem] p-7 sm:p-10">
+        <div className="flex flex-col gap-9 lg:flex-row lg:gap-6 xl:gap-9 lg:items-center lg:justify-between">
+          <a href="#top" className="self-start" aria-label="Bijoy, back to the top">
             <GrowingLogo />
-            <p className="mt-7 max-w-[22rem] leading-relaxed text-muted-foreground">
-              WordPress plugins, web apps, mobile apps and API integrations, built in Dhaka for clients around the world.
-            </p>
-            <div className="mt-6">
-              <Magnetic>
-                <Button variant="primary" asChild>
-                  <a href="#contact">Start a project</a>
-                </Button>
-              </Magnetic>
-            </div>
-          </div>
+          </a>
 
-          <Column title="Pages">
-            {nav.map(({ label, id }) => (
-              <li key={id}>
-                <a href={`#${id}`} className={link}>
-                  {label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href={profile.cv} {...external} className={link}>
-                CV
-              </a>
-            </li>
-          </Column>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-7 gap-y-1 lg:flex-nowrap lg:gap-x-4 xl:gap-x-7">
+              {links.map(({ label, id }) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="group relative inline-block py-2.5 text-lg font-semibold lg:text-base xl:text-lg">
+                    {label}
+                    {/* The bar of the logo */}
+                    <span className="absolute inset-x-0 bottom-1.5 h-[4px] origin-left scale-x-0 rounded-[2px] bg-highlight transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          <Column title="Plugins">
-            {[...Object.values(plugins), ...morePlugins].map(({ name, url }) => (
-              <li key={name}>
-                <a href={url} {...external} className={link}>
-                  {name}
-                </a>
-              </li>
-            ))}
-          </Column>
-
-          <Column title="Contact" className="col-span-2 sm:col-span-1">
-            <li className="flex items-center gap-1">
-              <a href={`mailto:${profile.email}`} className={link}>
-                {profile.email}
-              </a>
-              <CopyEmail />
-            </li>
-            <li>
-              <a href={`tel:${profile.phone}`} className={link}>
-                {profile.phone}
-              </a>
-            </li>
-            <li>
-              <a href={profile.whatsapp} {...external} className={link}>
-                WhatsApp
-              </a>
-            </li>
-            <li className="py-1.5 text-muted-foreground">{profile.location}</li>
-            <li className="py-1.5 text-muted-foreground">{time} local time</li>
-          </Column>
-        </div>
-
-        <div className="mt-14 flex flex-col gap-x-10 gap-y-5 border-t border-border pt-7 lg:flex-row lg:items-center">
-          <p className="text-muted-foreground lg:mr-auto">
-            © {new Date().getFullYear()} {profile.name}
-          </p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-1">
-            {profiles.map(({ label, href }) => (
+          <ul className="flex gap-2.5">
+            {profiles.map(({ label, href, icon: Icon }) => (
               <li key={label}>
-                <a href={href} {...external} className="group inline-flex items-center gap-1 py-1.5 font-semibold">
-                  {label}
-                  <ArrowUpRight className="h-4 w-4 text-brand transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </a>
+                <Magnetic>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="grid h-12 w-12 place-items-center rounded-xl bg-secondary transition-colors duration-300 hover:bg-highlight hover:text-highlight-foreground"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </a>
+                </Magnetic>
               </li>
             ))}
           </ul>
-          <a href="#top" className="group inline-flex items-center gap-2 self-start py-1.5 font-semibold lg:self-auto">
+        </div>
+
+        <div className="mt-9 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t text-sm sm:text-base border-border pt-6">
+          <p className="whitespace-nowrap text-muted-foreground">
+            © {new Date().getFullYear()} {profile.name}
+          </p>
+          <a href="#top" className="group inline-flex shrink-0 items-center gap-2 py-1.5 font-semibold">
             Back to top
             <ArrowUp className="h-4 w-4 text-brand transition-transform duration-300 group-hover:-translate-y-1" />
           </a>
         </div>
       </div>
-    </footer>
-  );
-};
+    </div>
+  </footer>
+);
