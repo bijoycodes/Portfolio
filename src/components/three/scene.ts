@@ -43,6 +43,14 @@ type Piece = {
   spinWait: number;
 };
 
+/** The main colour, made lighter where it is too dark to read on the globe */
+const nameColour = (main: string) => {
+  const colour = new Color(main);
+  const white = new Color("#ffffff");
+  while (0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b < 0.2) colour.lerp(white, 0.02);
+  return colour;
+};
+
 const easeOutBack = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2;
 const bounce = (t: number) => {
   if (t < 0.45) return (t / 0.45) ** 2;
@@ -85,7 +93,7 @@ export const createHeroScene = (
   const camera = new PerspectiveCamera(28, 1, 0.1, 100);
   camera.position.z = 15;
 
-  const mainColour = new Color(colours.main);
+  const mainColour = nameColour(colours.main);
   const goldColour = new Color(colours.gold);
   const lacquer = new MeshPhysicalMaterial({ color: mainColour, roughness: 0.5, specularIntensity: 0.45, clearcoat: 0.18, clearcoatRoughness: 0.3 });
   const metal = new MeshPhysicalMaterial({ color: goldColour, roughness: 0.3, metalness: 0.35, clearcoat: 0.5 });
@@ -326,7 +334,7 @@ export const createHeroScene = (
 
   return {
     setColours: (next) => {
-      targetMain.set(next.main);
+      targetMain.copy(nameColour(next.main));
       targetGold.set(next.gold);
       globe.setColours(next);
       if (still) draw(0);

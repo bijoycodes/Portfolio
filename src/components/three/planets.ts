@@ -123,17 +123,18 @@ const surfaces: Record<PlanetKind, Surface> = {
       glow = smoothstep(0.08, 0.6, heat);`,
   },
   ice: {
-    air: "mix(uPale, uDusk, 0.45)",
+    air: "mix(uPale, mix(uDusk, uGold, step(0.1, uNight) * 0.75), 0.45)",
     halo: 0.6,
     bump: 0.018,
     relief: `return -pow(vein(p * 1.7 + uSeed + fbm3(p * 3.0) * 0.25), 30.0) * 1.4 + fbm3(p * 5.0) * 0.8;`,
     paint: `
+      vec3 cold = mix(uDusk, uGold, step(0.1, uNight) * 0.75); // ivory with amber cracks in white mode
       float bend = fbm3(p * 3.0) * 0.25;
       float deep = pow(vein(p * 1.7 + uSeed + bend), 30.0);
       float thin = pow(vein(p * 3.7 + 6.0 + bend), 44.0) * 0.6 + pow(vein(p * 7.0 + 2.0), 50.0) * 0.3;
       float sheet = fbm3(p * 1.5 + 3.0);
-      colour = mix(mix(uDusk, uPale, 0.38), mix(uDusk, uPale, 0.86), smoothstep(0.3, 0.62, sheet));
-      colour = mix(colour, mix(uDusk, uRose, 0.35), clamp(deep + thin, 0.0, 1.0) * 0.8);
+      colour = mix(mix(cold, uPale, 0.38), mix(cold, uPale, 0.86), smoothstep(0.3, 0.62, sheet));
+      colour = mix(colour, mix(cold, uRose, 0.35), clamp(deep + thin, 0.0, 1.0) * 0.8);
       colour = mix(colour, vec3(1.0), smoothstep(0.6, 0.78, abs(p.y) + sheet * 0.25 - 0.1) * 0.9);
       shine = 0.9;`,
   },
@@ -304,7 +305,7 @@ export const planetMaker = (material: MakeMaterial) => {
       plane,
       material(
         `varying vec2 vPlace; void main() { vPlace = position.xy * 1.6; gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy * 1.6, 0.0, 1.0); }`,
-        `${colours} uniform float uGlow; varying vec2 vPlace;
+        `${colours} uniform float uGlow, uNight; varying vec2 vPlace;
          void main() {
            float r = length(vPlace);
            float side = 0.35 + 0.65 * smoothstep(-0.7, 0.9, dot(vPlace / max(r, 0.01), normalize(vec2(-0.8, 0.7))));

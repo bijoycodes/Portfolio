@@ -230,21 +230,28 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
   const targets = { uStar: new Color(), uMain: new Color(), uGold: new Color(), uShade: new Color(), uRose: new Color(), uDusk: new Color(), uPale: new Color(), uInk: new Color() };
   let brightness = 1;
   const setTargets = ({ main, gold, ink, paper, dark }: SpaceColours) => {
-    targets.uStar.set(dark ? paper : ink);
+    // On white, dark stars look like dirt. There they are a light tint of the main colour.
+    targets.uStar.set(dark ? paper : main);
+    if (!dark) targets.uStar.lerp(new Color("#ffffff"), 0.35);
     targets.uMain.set(main);
     targets.uGold.set(gold);
     targets.uPale.set(paper);
     targets.uInk.set(ink);
-    // Neighbours of the main colour on the colour wheel
+    // Neighbours of the main colour on the colour wheel. Closer ones on white, where far ones clash with the page.
     const { h, s, l } = new Color(main).getHSL({ h: 0, s: 0, l: 0 });
-    targets.uRose.setHSL((h + 0.93) % 1, s * 0.85, Math.min(l * 1.2, 0.68));
-    targets.uDusk.setHSL((h + 0.74) % 1, s * 0.62, 0.5);
-    // On a white page the dark side keeps more colour, so it does not look like a hole
-    targets.uShade.set(ink).lerp(dark ? new Color("#000000") : targets.uDusk, dark ? 0.45 : 0.4);
-    shared.uNight.value = dark ? 0.06 : 0.3;
-    shared.uGlow.value = dark ? 1 : 0.75;
+    if (dark) {
+      targets.uRose.setHSL((h + 0.93) % 1, s * 0.85, Math.min(l * 1.2, 0.68));
+      targets.uDusk.setHSL((h + 0.74) % 1, s * 0.62, 0.5);
+      targets.uShade.set(ink).lerp(new Color("#000000"), 0.45);
+    } else {
+      targets.uRose.setHSL((h + 0.98) % 1, s * 0.9, 0.66);
+      targets.uDusk.setHSL((h + 0.95) % 1, s * 0.7, 0.4);
+      targets.uShade.set(ink).lerp(targets.uMain, 0.35);
+    }
+    shared.uNight.value = dark ? 0.06 : 0.22; // on white the dark side keeps more colour, so it is not a hole
+    shared.uGlow.value = dark ? 1 : 0.4;
     brightness = dark ? 1 : 0.65;
-    shared.uHaze.value = dark ? 0.24 : 0.1;
+    shared.uHaze.value = dark ? 0.24 : 0.05;
   };
   setTargets(colours);
   (Object.keys(targets) as (keyof typeof targets)[]).forEach((name) => shared[name].value.copy(targets[name]));

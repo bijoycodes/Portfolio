@@ -16,28 +16,29 @@
     --logo-dark: #e5273d;
 
     --logo: var(--main);
-    --glass: color-mix(in oklab, var(--paper), transparent 45%);
-    --glass-strong: color-mix(in oklab, var(--paper), transparent 12%);
-    --glass-edge: color-mix(in oklab, var(--main), transparent 45%);
-    --glass-line: color-mix(in oklab, var(--ink), transparent 86%);
+    --tint: color-mix(in oklab, var(--main), var(--ink) 25%); /* colours the greys of white mode, so they stay clean */
+    --glass: rgb(255 255 255 / 0.62);
+    --glass-strong: rgb(255 255 255 / 0.94);
+    --glass-edge: color-mix(in oklab, var(--main), transparent 76%);
+    --glass-line: color-mix(in oklab, var(--tint), transparent 84%);
     --glass-light: rgb(255 255 255 / 0.85);
-    --glass-shadow: color-mix(in oklab, var(--ink), transparent 84%);
+    --glass-shadow: color-mix(in oklab, var(--ink), transparent 76%);
 
     --background: #ffffff;
     --foreground: var(--ink);
-    --card: color-mix(in oklab, var(--paper), var(--main) 3%);
-    --stage: color-mix(in oklab, var(--paper), var(--main) 9%);
-    --room: color-mix(in oklab, var(--ink), transparent 95%);
+    --card: #ffffff;
+    --stage: color-mix(in oklab, white, var(--tint) 14%);
+    --room: color-mix(in oklab, var(--tint), transparent 95%);
     --room-light: rgb(255 255 255 / 0.6);
-    --slab: color-mix(in oklab, var(--paper), var(--ink) 9%);
+    --slab: color-mix(in oklab, white, var(--tint) 7%);
     --slab-line: rgb(255 255 255 / 0.9);
-    --slab-side-top: color-mix(in oklab, var(--paper), var(--ink) 34%);
-    --slab-side: color-mix(in oklab, var(--paper), var(--ink) 58%);
+    --slab-side-top: color-mix(in oklab, var(--main), var(--ink) 45%);
+    --slab-side: color-mix(in oklab, var(--main), var(--ink) 80%);
     --device: var(--ink);
-    --secondary: color-mix(in oklab, var(--paper), var(--ink) 9%);
+    --secondary: color-mix(in oklab, white, var(--tint) 7%);
     --muted-foreground: color-mix(in oklab, var(--ink), white 30%);
-    --border: color-mix(in oklab, white, var(--ink) 15%);
-    --input: color-mix(in oklab, white, var(--ink) 26%);
+    --border: color-mix(in oklab, white, var(--tint) 17%);
+    --input: color-mix(in oklab, white, var(--tint) 32%);
     --brand: color-mix(in oklab, var(--main), var(--ink) 16%);
 
     --primary: color-mix(in oklab, var(--main), black 4%);

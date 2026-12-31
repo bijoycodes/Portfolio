@@ -90,14 +90,16 @@ export const createGlobe = (colours: GlobeColours, pixelRatio: number) => {
     uBody: { value: new Color() },
     uLand: { value: new Color() },
     uSize: { value: 1 },
+    uDay: { value: 0 }, // 1 in white mode
   };
   const targets = { uMain: new Color(), uGold: new Color(), uBody: new Color(), uLand: new Color() };
   const setColours = ({ main, gold, ink, paper, dark }: GlobeColours) => {
     targets.uMain.set(main);
     targets.uGold.set(gold);
-    // Close to the page colour, so the name in front stands out
-    targets.uBody.set(dark ? ink : paper).lerp(new Color(dark ? "#000000" : "#ffffff"), dark ? 0.35 : 0.3);
-    targets.uLand.set(main).lerp(new Color(dark ? paper : ink), dark ? 0.25 : 0.1);
+    // Dark in both modes: the name, the land and the gold lines stand out on it. On white it is a little warmer.
+    targets.uBody.set(ink).lerp(dark ? new Color("#000000") : targets.uMain, dark ? 0.35 : 0.04);
+    targets.uLand.set(main).lerp(new Color(paper), dark ? 0.25 : 0.4);
+    shared.uDay.value = dark ? 0 : 1;
   };
   setColours(colours);
   const fade = (amount: number) =>
@@ -107,7 +109,7 @@ export const createGlobe = (colours: GlobeColours, pixelRatio: number) => {
   const material = (vertexShader: string, fragmentShader: string, extra: Record<string, IUniform> = {}) =>
     new ShaderMaterial({
       vertexShader,
-      fragmentShader: `uniform vec3 uMain, uGold, uBody, uLand; ${fragmentShader}`,
+      fragmentShader: `uniform vec3 uMain, uGold, uBody, uLand; uniform float uDay; ${fragmentShader}`,
       uniforms: { ...shared, ...extra },
       transparent: true,
       depthWrite: false,
@@ -141,7 +143,7 @@ export const createGlobe = (colours: GlobeColours, pixelRatio: number) => {
       `varying vec2 vAt; void main() {
          float r = length(vAt);
          float side = 0.3 + 0.7 * smoothstep(-0.8, 0.9, dot(vAt / max(r, 0.01), normalize(vec2(-0.6, 0.7))));
-         gl_FragColor = vec4(uMain, exp(-max(r - 1.0, 0.0) * 9.0) * smoothstep(1.45, 1.1, r) * side * 0.42);
+         gl_FragColor = vec4(uMain, exp(-max(r - 1.0, 0.0) * 9.0) * smoothstep(1.45, 1.1, r) * side * mix(0.42, 0.16, uDay));
          #include <colorspace_fragment>
        }`,
     ),
@@ -175,7 +177,7 @@ export const createGlobe = (colours: GlobeColours, pixelRatio: number) => {
         `varying float vAlong; void main() { vAlong = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
         `uniform float uHead, uFade; varying float vAlong; void main() {
            float gone = uHead - vAlong; // how long ago the light passed here
-           float way = step(0.0, gone) * 0.34;
+           float way = step(0.0, gone) * mix(0.34, 0.5, uDay);
            float tail = step(0.0, gone) * exp(-gone * 7.0);
            vec3 colour = mix(uGold, vec3(1.0), smoothstep(0.75, 1.0, tail) * 0.6);
            gl_FragColor = vec4(colour, max(way, tail) * uFade);
