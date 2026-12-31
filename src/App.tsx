@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Cursor } from "@/components/Cursor";
 import { GlassLight } from "@/components/GlassLight";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import Index from "./pages/Index";
@@ -33,6 +34,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
+          <SmoothScroll />
           <ThemeSwitcher />
           <GlassLight />
           <Cursor />

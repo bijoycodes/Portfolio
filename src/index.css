@@ -97,7 +97,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     background: var(--background);
     color-scheme: light;
@@ -205,6 +204,9 @@
       0 -14px 70px -8px var(--horizon-glow);
   }
 
+  /* A section that a link jumped to has the focus, but needs no outline */
+  [tabindex="-1"]:focus { outline: none; }
+
   .chip {
     @apply rounded-md bg-secondary/70 px-2.5 py-1 text-sm text-muted-foreground;
   }
@@ -239,8 +241,6 @@ html.has-cursor * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

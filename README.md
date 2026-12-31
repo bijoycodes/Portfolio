@@ -8,7 +8,7 @@ My portfolio as a full-stack developer and team lead. Live at **<https://bijoyde
 
 ![The home page: the headline next to the name Bijoy in 3D and a globe, in space](public/og.png)
 
-Built with React 18, TypeScript, Vite, Tailwind CSS, Three.js and Framer Motion.
+Built with React 18, TypeScript, Vite, Tailwind CSS, Three.js, Framer Motion and Lenis.
 
 ## Run it
 
@@ -97,7 +97,9 @@ Add the class `glass` to a panel. It is clear glass with a slight blur and a bri
 
 `src/components/motion/` has `FlipHeading` (letters swing up in 3D), `WordReveal`, `Typed` (writes text letter by letter), `Magnetic` (buttons lean towards the mouse), `Tilt`, `Solid` (gives a shape real thickness), `Marker` (slides to the chosen button or link; use it instead of Framer Motion's `layout`, which measures wrong on the tilted 3D screens), `CountUp` and `useAutoplay` (runs a demo only while it is on screen, and stops when the visitor takes over).
 
-If the visitor's system asks for reduced motion, the opening and the custom cursor are off, the 3D name and the space background are still pictures and elements do not slide or turn.
+`src/components/SmoothScroll.tsx` makes the mouse wheel scroll softly with [Lenis](https://github.com/darkroomengineering/lenis) and lets links glide to their section. `lerp` sets how soft it is: a lower number is slower and softer. Touch screens keep their own scrolling. Do not add `scroll-behavior: smooth` in CSS, because the two work against each other. Give a panel that scrolls by itself the attribute `data-lenis-prevent`.
+
+If the visitor's system asks for reduced motion, smooth scrolling, the opening and the custom cursor are off, the 3D name and the space background are still pictures and elements do not slide or turn.
 
 Do not animate `height` to `"auto"` with Framer Motion here. It resets the scroll position and stops links that jump to a section.
 

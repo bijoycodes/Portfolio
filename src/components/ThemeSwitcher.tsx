@@ -55,6 +55,7 @@ export const ThemeSwitcher = () => {
             id="theme-panel"
             role="group"
             aria-label="Colour theme"
+            data-lenis-prevent
             className="pointer-events-auto max-h-[calc(100dvh-6rem)] w-[17.5rem] overflow-y-auto origin-bottom-right max-sm:-mr-[4.1rem] max-sm:origin-top-right glass glass-strong rounded-2xl p-3"
             initial={{ rotateX: -50, scale: 0.7, opacity: 0 }}
             animate={{ rotateX: 0, scale: 1, opacity: 1 }}
