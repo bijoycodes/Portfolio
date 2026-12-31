@@ -15,6 +15,10 @@ export const palettes: Palette[] = [
 ];
 
 export type Mode = "light" | "dark";
+
+/** What a first-time visitor sees. The same colours are at the top of index.css and in index.html, for the first paint. */
+export const first: { id: string; mode: Mode } = { id: "blue-amber", mode: "dark" };
+
 export const STORAGE_KEY = "bijoy-theme";
 
 const luminance = (hex: string) => {
@@ -71,7 +75,7 @@ export const applyTheme = (palette: Palette, mode: Mode) => {
   root.classList.toggle("dark", mode === "dark");
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", mode === "dark" ? palette.ink : "#FFFFFF");
+    ?.setAttribute("content", mode === "dark" ? palette.ink : palette.paper);
   document.querySelector('link[rel="icon"][type="image/svg+xml"]')?.setAttribute("href", tabIcon(palette));
   return vars;
 };

@@ -1,20 +1,19 @@
 import { useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ThemeContext, type Origin } from "./context";
-import { applyTheme, palettes, STORAGE_KEY, type Mode } from "./palettes";
+import { applyTheme, first, palettes, STORAGE_KEY, type Mode } from "./palettes";
 
 type State = { id: string; mode: Mode };
 
 const load = (): State => {
-  const system: Mode = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null");
     return {
-      id: palettes.some((p) => p.id === saved?.id) ? saved.id : palettes[0].id,
-      mode: saved?.mode === "light" || saved?.mode === "dark" ? saved.mode : system,
+      id: palettes.some((p) => p.id === saved?.id) ? saved.id : first.id,
+      mode: saved?.mode === "light" || saved?.mode === "dark" ? saved.mode : first.mode,
     };
   } catch {
-    return { id: palettes[0].id, mode: system };
+    return first;
   }
 };
 

@@ -4,16 +4,17 @@
 
 /*
   Four colours make a theme: --main, --gold, --ink and --paper. They are set in src/theme/palettes.ts.
+  The values here are the first theme, Blue and amber, for the moment before the app starts.
   Everything below is mixed from them, once for white mode and once for dark mode.
 */
 @layer base {
   :root {
-    --main: #e5273d;
-    --gold: #f5b301;
-    --ink: #2a0a12;
-    --paper: #fff6f0;
+    --main: #2563ff;
+    --gold: #ffb020;
+    --ink: #0a1433;
+    --paper: #f2f5ff;
     --on-main: #ffffff;
-    --logo-dark: #e5273d;
+    --logo-dark: #2563ff;
 
     --logo: var(--logo-light, var(--main));
     --tint: color-mix(in oklab, var(--main), var(--ink) 25%); /* colours the greys of white mode, so they stay clean */

@@ -9,14 +9,14 @@
       content="Full-stack developer and team lead in Dhaka with 4+ years of experience. Custom WordPress plugins, WooCommerce, React web apps, React Native mobile apps and API integrations."
     />
     <meta name="author" content="Saif Uddin Bijoy" />
-    <meta name="theme-color" content="#2A0A12" />
+    <meta name="theme-color" content="#0A1433" />
     <!-- Saved theme, set before the first paint so the page never flashes in the wrong colours -->
     <script>
       (function () {
         var root = document.documentElement, saved = null;
         try { saved = JSON.parse(localStorage.getItem("bijoy-theme")); } catch (e) {}
         var mode = saved && saved.mode;
-        if (mode ? mode === "dark" : !matchMedia("(prefers-color-scheme: light)").matches) root.classList.add("dark");
+        if (mode !== "light") root.classList.add("dark");
         if (saved && saved.vars) for (var name in saved.vars) root.style.setProperty(name, saved.vars[name]);
       })();
     </script>
@@ -37,7 +37,7 @@
     <meta property="og:image" content="https://bijoydev.vercel.app/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The words: I build the plugin that doesn't exist yet, next to the name Bijoy in red 3D letters, in space." />
+    <meta property="og:image:alt" content="The words: I build WordPress plugins, next to the name Bijoy in blue 3D letters in front of a globe, in space." />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@bijoycodes" />
