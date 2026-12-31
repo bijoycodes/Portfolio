@@ -120,7 +120,7 @@ export const Stack = () => {
   const [active, setActive] = useState(1);
 
   return (
-    <section id="skills" className="overflow-x-clip py-20 lg:py-28">
+    <section id="skills" className="overflow-x-clip py-16 lg:py-24">
       <div className="wrap grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div>
           <FlipHeading lines={["What I", "build with"]} className="text-[clamp(2.4rem,7vw,5.75rem)]" />

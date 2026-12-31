@@ -152,13 +152,17 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
   const plane = new Plane(new Vector3(0, 0, 1), 0);
   let hovering = false;
 
-  const setPointer = (event: PointerEvent) => {
+  // The mouse is kept in screen px, because the canvas moves under it when the page scrolls
+  const mouse = new Vector2();
+  const setPointer = () => {
     const rect = canvas.getBoundingClientRect();
-    pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+    const x = ((mouse.x - rect.left) / rect.width) * 2 - 1;
+    const y = 1 - ((mouse.y - rect.top) / rect.height) * 2;
+    pointer.set(MathUtils.clamp(x, -1, 1), MathUtils.clamp(y, -1, 1));
   };
   const onMove = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;
-    setPointer(event);
+    mouse.set(event.clientX, event.clientY);
     hovering = true;
   };
   const onLeave = () => {
@@ -166,7 +170,8 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
     pointer.set(0, 0);
   };
   const onClick = (event: PointerEvent) => {
-    setPointer(event);
+    mouse.set(event.clientX, event.clientY);
+    setPointer();
     raycaster.setFromCamera(pointer, camera);
     const hit = raycaster.intersectObjects(word.children)[0];
     if (event.pointerType !== "mouse") pointer.set(0, 0);
@@ -189,6 +194,7 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
   const draw = (delta: number) => {
     time += delta;
     const ease = 1 - Math.exp(-delta * 7);
+    if (hovering) setPointer();
     smooth.lerp(pointer, still ? 1 : ease);
     lacquer.color.lerp(targetMain, still ? 1 : ease * 0.6);
     metal.color.lerp(targetGold, still ? 1 : ease * 0.6);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import emailjs from "@emailjs/browser";
 import { ArrowUpRight, Check, Loader2, Mail, MessageCircle, Phone } from "lucide-react";
@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FlipHeading } from "@/components/motion/FlipHeading";
+import { useDhakaTime } from "@/hooks/use-dhaka-time";
 import { useToast } from "@/hooks/use-toast";
 import { profile } from "@/data";
 
@@ -18,20 +19,6 @@ const channels = [
   { icon: MessageCircle, label: "WhatsApp", value: "Send a message", href: profile.whatsapp, external: true },
   { icon: Phone, label: "Phone", value: profile.phone, href: `tel:${profile.phone}` },
 ];
-
-const dhakaTime = () =>
-  new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: profile.timeZone }).format(
-    new Date(),
-  );
-
-const useDhakaTime = () => {
-  const [time, setTime] = useState(dhakaTime);
-  useEffect(() => {
-    const timer = window.setInterval(() => setTime(dhakaTime()), 15_000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return time;
-};
 
 const field = "border-input bg-background text-base focus-visible:ring-highlight md:text-base";
 

@@ -13,6 +13,12 @@ import { Work } from "@/components/Work";
 
 const Index = () => (
   <div className="min-h-screen overflow-x-clip">
+    <a
+      href="#portfolio"
+      className="fixed left-4 top-4 z-[70] -translate-y-24 rounded-lg bg-highlight px-4 py-3 font-semibold text-highlight-foreground focus:translate-y-0"
+    >
+      Skip to my work
+    </a>
     <Intro />
     <Header />
     <main>

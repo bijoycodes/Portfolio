@@ -30,12 +30,11 @@ const Card = ({ icon: Icon, when, title, place, index }: CardProps) => (
 );
 
 export const Education = () => (
-  <section id="education" className="overflow-x-clip pb-24 pt-20 lg:pb-36 lg:pt-28">
+  <section id="education" className="overflow-x-clip pb-24 pt-16 lg:pb-32 lg:pt-24">
     <div className="wrap">
       <FlipHeading lines={["Education"]} className="text-[clamp(2.3rem,6.2vw,5rem)]" />
       <div className="relative mt-10 lg:mt-14">
-        {/* Shines through the corner of the glass */}
-        <PlanetSpot tone="main" className="absolute -right-20 -top-36 hidden w-40 xl:block" />
+        <PlanetSpot tone="main" drift={[60, 6]} className="absolute right-6 -top-44 hidden w-40 xl:block" />
         <ul className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {education.map((item, i) => (
             <Card key={item.title} icon={GraduationCap} index={i} {...item} />

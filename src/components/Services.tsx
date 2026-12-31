@@ -50,7 +50,7 @@ const Steps = () => {
 };
 
 export const Services = () => (
-  <section id="services" className="py-20 lg:py-28">
+  <section id="services" className="py-16 lg:py-24">
     <div className="wrap">
       <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">
@@ -58,7 +58,7 @@ export const Services = () => (
           <p className="mt-6 max-w-[28rem] text-lg leading-relaxed text-muted-foreground">
             I choose the technology for the project, not the other way around. This is what I work on.
           </p>
-          <PlanetSpot tone="main" ring className="ml-24 mt-24 hidden w-32 lg:block" />
+          <PlanetSpot tone="main" ring drift={[14, 16]} className="ml-24 mt-24 hidden w-32 lg:block" />
         </div>
         <ul className="glass rounded-[1.75rem] p-6 sm:p-10">
           {services.map(({ name, text }) => (

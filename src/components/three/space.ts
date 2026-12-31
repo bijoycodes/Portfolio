@@ -7,6 +7,7 @@ import {
   LineSegments,
   MathUtils,
   Mesh,
+  Object3D,
   PerspectiveCamera,
   PlaneGeometry,
   Points,
@@ -173,6 +174,49 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     scene.add(object);
   });
 
+  // A comet crosses the sky every few seconds
+  const comet = {
+    uHead: { value: new Vector2(9, 9) },
+    uCourse: { value: new Vector2(1, 0) },
+    uGlow: { value: 0 },
+  };
+  const cometMesh = new Mesh(
+    new PlaneGeometry(1, 1),
+    material(
+      `uniform vec2 uHead, uCourse; uniform float uAspect; varying vec2 vUv;
+       void main() {
+         vUv = uv;
+         vec2 side = vec2(-uCourse.y, uCourse.x);
+         vec2 p = uHead - uCourse * (1.0 - uv.x) * 0.42 + side * (uv.y - 0.5) * 0.011;
+         gl_Position = vec4(p.x / uAspect, p.y, 0.999, 1.0);
+       }`,
+      `uniform vec3 uStar, uGold; uniform float uGlow; varying vec2 vUv;
+       void main() {
+         float body = pow(vUv.x, 2.5) * smoothstep(0.5, 0.0, abs(vUv.y - 0.5) / max(vUv.x, 0.05));
+         gl_FragColor = vec4(mix(uGold, uStar, vUv.x), body * uGlow);
+         #include <colorspace_fragment>
+       }`,
+      comet,
+    ),
+  );
+  cometMesh.frustumCulled = false;
+  cometMesh.renderOrder = -2;
+  scene.add(cometMesh);
+  let cometAt = 3; // second at which the next one starts
+  const cometFrom = new Vector2();
+  const moveComet = (time: number) => {
+    const age = (time - cometAt) / 1.5;
+    if (age > 1) {
+      cometAt = time + 4 + Math.random() * 5;
+      const right = Math.random() < 0.5;
+      comet.uCourse.value.set(right ? 0.86 : -0.86, -0.3 - Math.random() * 0.25).normalize();
+      cometFrom.set((right ? -1 : 1) * (0.2 + Math.random() * 0.8) * shared.uAspect.value, 0.55 + Math.random() * 0.5);
+    }
+    const seen = age > 0 && age < 1 ? age : 0;
+    comet.uHead.value.copy(cometFrom).addScaledVector(comet.uCourse.value, seen * 1.7);
+    comet.uGlow.value = Math.sin(seen * Math.PI) * brightness * 0.9;
+  };
+
   const sphere = new SphereGeometry(1, 64, 48);
   const ring = new RingGeometry(1.45, 2.25, 128, 1);
   // Every PlanetSpot on the page gets a planet
@@ -193,8 +237,11 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
          varying vec3 vNormal2; varying vec3 vSpot; varying vec3 vView;
          void main() {
            vec3 colour = mix(uMain, uGold, uSide);
-           float a = atan(vSpot.z, vSpot.x);
-           float bands = fbm(vec2(vSpot.y * 5.0 + uSeed, sin(a) * 0.7 + cos(a) * 0.5 + uTime * 0.02));
+           // Bands with storms in them. Both are fixed to the ground, so you can see the planet turn.
+           float swirl = noise(vSpot.xz * 2.6 + uSeed) + noise(vSpot.zy * 3.4 - uSeed);
+           float bands = fbm(vec2(vSpot.y * 6.0 + swirl * 1.3 + uSeed, swirl * 1.7));
+           float storm = smoothstep(0.62, 0.8, noise(vSpot.xy * 3.1 + uSeed) * 0.5 + noise(vSpot.yz * 3.1 + uSeed) * 0.5);
+           bands = clamp(bands * 1.35 - 0.12 - storm * 0.45, 0.0, 1.0);
            float light = smoothstep(-0.15, 1.05, dot(vNormal2, normalize(vec3(-0.8, 0.7, 0.3))));
            float rim = pow(1.0 - max(dot(vNormal2, vView), 0.0), 3.0);
            vec3 body = mix(uShade, colour, light * (0.42 + bands * 0.6));
@@ -206,14 +253,16 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     );
     (ball.material as ShaderMaterial).depthWrite = true;
     group.add(ball);
+    const spinning: [Object3D, number][] = [[ball, 0.3]];
     if (spot.dataset.ring) {
       const disc = new Mesh(
         ring,
         material(
-          `varying float vR; void main() { vR = length(position.xy); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-          `${noise} uniform vec3 uGold, uMain; uniform float uSide; varying float vR;
+          `varying float vR; varying vec2 vPlace; void main() { vR = length(position.xy); vPlace = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          `${noise} uniform vec3 uGold, uMain; uniform float uSide; varying float vR; varying vec2 vPlace;
            void main() {
              float bands = 0.35 + 0.65 * noise(vec2(vR * 22.0, 1.0));
+             bands *= 0.55 + 0.75 * noise(vPlace * 2.2); // brighter and thinner parts, so the turning shows
              float edge = smoothstep(1.45, 1.52, vR) * (1.0 - smoothstep(2.1, 2.25, vR));
              gl_FragColor = vec4(mix(uGold, uMain, uSide * 0.75), bands * edge * 0.6);
              #include <colorspace_fragment>
@@ -224,9 +273,25 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
       (disc.material as ShaderMaterial).side = DoubleSide;
       disc.rotation.set(-1.25, 0.25, 0);
       group.add(disc);
+      spinning.push([disc, 0.16]);
+    }
+    if (spot.dataset.moon) {
+      const orbit = new Group();
+      const moon = new Mesh(sphere, (ball.material as ShaderMaterial).clone());
+      const { uniforms } = moon.material as ShaderMaterial;
+      // Clones copy their values. The moon must follow the time and the theme.
+      Object.assign(uniforms, shared, { uSide: { value: 0 } });
+      uniforms.uSide.value = gold ? 0 : 1;
+      moon.scale.setScalar(0.13);
+      moon.position.x = 1.5;
+      orbit.add(moon);
+      orbit.rotation.set(0.45, 0, 0);
+      group.add(orbit);
+      spinning.push([orbit, 0.45]);
     }
     scene.add(group);
-    return { spot, group };
+    const [driftX, driftY] = (spot.dataset.drift ?? "0,0").split(",").map(Number);
+    return { spot, group, spinning, driftX, driftY };
   };
   const planets = [...document.querySelectorAll<HTMLElement>("[data-planet]")].map(makePlanet);
 
@@ -238,7 +303,7 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     targets.uGold.set(gold);
     targets.uShade.set(ink).lerp(new Color(dark ? "#000000" : "#ffffff"), dark ? 0.35 : 0.88);
     brightness = dark ? 1 : 0.65;
-    shared.uHaze.value = dark ? 0.3 : 0.13;
+    shared.uHaze.value = dark ? 0.24 : 0.1;
   };
   setTargets(colours);
   (Object.keys(targets) as (keyof typeof targets)[]).forEach((name) => shared[name].value.copy(targets[name]));
@@ -297,21 +362,27 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     camera.position.set(steer.x * 1.5, steer.y * 0.9, 0);
     camera.rotation.set(steer.y * 0.02, -steer.x * 0.03, -steer.x * 0.02);
 
-    planets.forEach(({ spot, group }, i) => {
+    const time = shared.uTime.value;
+    planets.forEach(({ spot, group, spinning, driftX, driftY }, i) => {
       const { left, top, width, height } = spot.getBoundingClientRect();
-      const reach = width * 0.7;
+      const reach = width * 1.2 + driftY;
       group.visible = width > 0 && top + height + reach > 0 && top - reach < window.innerHeight;
       if (!group.visible) return;
       const unit = (2 * halfHeight) / window.innerHeight; // one px at the distance of the planets
       group.position.set(
-        (left + width / 2 - window.innerWidth / 2) * unit + steer.x * keep.x,
-        (window.innerHeight / 2 - top - height / 2) * unit + steer.y * keep.y,
+        (left + width / 2 - window.innerWidth / 2 + Math.sin(time * 0.32 + i * 1.9) * driftX) * unit + steer.x * keep.x,
+        (window.innerHeight / 2 - top - height / 2 + Math.sin(time * 0.47 + i * 2.7) * driftY) * unit + steer.y * keep.y,
         PLANET_Z,
       );
       group.scale.setScalar((width / 2) * unit);
-      group.rotation.set(0.15, 0, i % 2 ? -0.3 : 0.32);
-      group.children[0].rotation.y = shared.uTime.value * 0.05;
+      group.rotation.set(0.15, 0, (i % 2 ? -0.3 : 0.32) + Math.sin(time * 0.17 + i) * 0.07);
+      spinning.forEach(([part, speed]) => {
+        // The ring turns in its own plane, everything else around the upright axis
+        if (part instanceof Mesh && part.geometry === ring) part.rotation.z = time * speed;
+        else part.rotation.y = time * speed + i;
+      });
     });
+    if (!still) moveComet(time);
     renderer.render(scene, camera);
   };
 

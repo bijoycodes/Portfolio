@@ -10,11 +10,11 @@ export const Experience = () => {
   const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
 
   return (
-    <section id="experience" className="overflow-x-clip py-20 lg:py-28">
+    <section id="experience" className="overflow-x-clip py-16 lg:py-24">
       <div className="wrap">
         <div className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-16">
           <FlipHeading lines={["Experience"]} className="text-[clamp(2.3rem,6.2vw,5rem)]" />
-          <PlanetSpot tone="gold" ring className="hidden w-28 justify-self-center lg:block" />
+          <PlanetSpot tone="gold" ring drift={[90, 8]} className="hidden w-28 justify-self-center lg:block" />
         </div>
 
         {/* The line fills while the jobs are scrolled through */}

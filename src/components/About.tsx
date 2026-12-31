@@ -46,7 +46,7 @@ const Portrait = () => {
 };
 
 export const About = () => (
-  <section id="about" className="overflow-x-clip py-20 lg:py-32">
+  <section id="about" className="overflow-x-clip py-16 lg:py-24">
     <div className="wrap">
       <div className="grid items-center gap-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-28">
         <Portrait />

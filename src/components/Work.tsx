@@ -87,7 +87,7 @@ export const Work = () => (
             and try them.
           </p>
         </div>
-        <PlanetSpot tone="gold" ring className="hidden w-36 justify-self-center lg:block" />
+        <PlanetSpot tone="gold" ring drift={[50, 8]} className="hidden w-36 justify-self-center lg:block" />
       </div>
 
       <div className="mt-12 space-y-8 lg:mt-16 lg:space-y-12">
@@ -95,9 +95,9 @@ export const Work = () => (
           <div key={plugin.name} className="relative">
             {/* A planet behind the demo side, seen through the glass */}
             {i % 2 === 0 ? (
-              <PlanetSpot tone="main" className="absolute -left-16 bottom-8 hidden w-56 xl:block" />
+              <PlanetSpot tone="main" moon drift={[14, 26]} className="absolute -left-28 bottom-10 hidden w-52 xl:block" />
             ) : (
-              <PlanetSpot tone="gold" className="absolute -right-14 -top-14 hidden w-52 xl:block" />
+              <PlanetSpot tone="gold" moon drift={[14, 26]} className="absolute -right-28 -top-4 hidden w-48 xl:block" />
             )}
             <Project plugin={plugin} demo={demo} flip={i % 2 === 1} />
           </div>
