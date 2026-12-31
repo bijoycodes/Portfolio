@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import emailjs from "@emailjs/browser";
 import { ArrowUpRight, Check, Loader2, Mail, MessageCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { WideHeading } from "@/components/motion/WideHeading";
+import { FlipHeading } from "@/components/motion/FlipHeading";
 import { useToast } from "@/hooks/use-toast";
 import { profile } from "@/data";
-import { logoShapes, toPath } from "@/lib/logo";
 
 const EMAILJS_SERVICE_ID = "service_f7w9mgd";
 const EMAILJS_TEMPLATE_ID = "template_j5b979y";
@@ -114,7 +113,7 @@ const ContactForm = () => {
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           >
             <motion.span
-              className="flex h-16 w-16 items-center justify-center rounded-2xl bg-highlight text-background"
+              className="flex h-16 w-16 items-center justify-center rounded-2xl bg-highlight text-highlight-foreground"
               initial={{ scale: 0, rotate: -120 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.2 }}
@@ -133,54 +132,54 @@ const ContactForm = () => {
   );
 };
 
-export const ContactSection = () => {
+export const Contact = () => {
   const time = useDhakaTime();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const x = useTransform(scrollYProgress, [0, 1], ["-22%", "26%"]);
+  const still = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 15%"] });
+  // The section grows from a rounded card to the full width of the screen
+  const clipPath = useTransform(
+    scrollYProgress,
+    [0, 1],
+    still ? ["inset(0% 0% round 0px)", "inset(0% 0% round 0px)"] : ["inset(0% 9% round 60px)", "inset(0% 0% round 0px)"],
+  );
+  const rotateX = useTransform(scrollYProgress, [0.2, 1], still ? [0, 0] : [26, 0]);
 
   return (
-    <section id="contact" ref={ref} className="relative overflow-hidden bg-primary py-20 text-white lg:py-28">
-      {/* Oversized logo bracket that slides past while scrolling */}
-      <motion.svg
-        viewBox="21 31 38 29"
-        className="absolute -left-[10%] top-[8%] h-[84%] w-[120%] lg:w-[80%]"
-        preserveAspectRatio="xMidYMid slice"
-        style={{ x }}
-        aria-hidden="true"
-      >
-        <path d={toPath(logoShapes.bottom)} fill="hsl(223 90% 52%)" />
-      </motion.svg>
+    <section id="contact" ref={ref}>
+      <motion.div className="bg-primary py-20 text-primary-foreground lg:py-32" style={{ clipPath }}>
+        <div className="wrap grid grid-cols-1 gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+          <div>
+            <FlipHeading lines={["Tell me what", "you need built"]} className="text-[clamp(2.2rem,5.4vw,4.9rem)]" />
+            <p className="mt-6 max-w-md text-lg leading-relaxed">
+              I'm available for new projects. It's {time} here in Dhaka, and I usually reply within 24 hours.
+            </p>
 
-      <div className="wrap relative grid gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
-        <div>
-          <WideHeading lines={["Tell me what", "you need built"]} className="text-[clamp(2.3rem,4.9vw,4.1rem)]" />
-          <p className="mt-6 max-w-md text-lg leading-relaxed">
-            I'm available for new projects. It's {time} here in Dhaka, and I usually reply within 24 hours.
-          </p>
+            <ul className="mt-10 max-w-md divide-y">
+              {channels.map(({ icon: Icon, label, value, href, external }) => (
+                <li key={label} className="border-primary-foreground/25">
+                  <a
+                    href={href}
+                    {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                    className="group flex items-center gap-4 py-4"
+                  >
+                    <Icon className="h-6 w-6 shrink-0 transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110" />
+                    <span className="min-w-0 flex-1 transition-transform duration-500 group-hover:translate-x-2">
+                      <span className="block text-sm">{label}</span>
+                      <span className="block truncate text-lg font-semibold">{value}</span>
+                    </span>
+                    <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-          <ul className="mt-10 max-w-md divide-y divide-white/25">
-            {channels.map(({ icon: Icon, label, value, href, external }) => (
-              <li key={label}>
-                <a
-                  href={href}
-                  {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-                  className="group flex items-center gap-4 py-4"
-                >
-                  <Icon className="h-6 w-6 shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm">{label}</span>
-                    <span className="block truncate text-lg font-semibold">{value}</span>
-                  </span>
-                  <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                </a>
-              </li>
-            ))}
-          </ul>
+          <motion.div style={{ rotateX, transformPerspective: 1400, transformOrigin: "50% 100%" }}>
+            <ContactForm />
+          </motion.div>
         </div>
-
-        <ContactForm />
-      </div>
+      </motion.div>
     </section>
   );
 };

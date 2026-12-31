@@ -3,59 +3,58 @@
 @tailwind utilities;
 
 /*
-  Palette: navy ground, electric blue, amber. Each logo piece owns one colour,
-  and the same three colours are used for everything else on the page.
+  Four colours make a theme: --main, --gold, --ink and --paper. They are set in src/theme/palettes.ts.
+  Everything below is mixed from them, once for white mode and once for dark mode.
 */
 @layer base {
   :root {
-    --background: 225 67% 12%;
-    --foreground: 226 100% 97%;
+    --main: #e5273d;
+    --gold: #f5b301;
+    --ink: #2a0a12;
+    --paper: #fff6f0;
+    --on-main: #ffffff;
 
-    --card: 226 61% 16%;
-    --card-foreground: 226 100% 97%;
+    --background: #ffffff;
+    --foreground: var(--ink);
+    --card: color-mix(in oklab, var(--paper), var(--main) 3%);
+    --stage: color-mix(in oklab, var(--paper), var(--main) 9%);
+    --secondary: color-mix(in oklab, var(--paper), var(--ink) 9%);
+    --muted-foreground: color-mix(in oklab, var(--ink), white 30%);
+    --border: color-mix(in oklab, white, var(--ink) 15%);
+    --input: color-mix(in oklab, white, var(--ink) 26%);
+    --brand: color-mix(in oklab, var(--main), var(--ink) 16%);
 
-    --popover: 226 61% 16%;
-    --popover-foreground: 226 100% 97%;
+    --primary: color-mix(in oklab, var(--main), black 4%);
+    --primary-foreground: var(--on-main);
+    --highlight: var(--gold);
+    --highlight-foreground: var(--ink);
 
-    /* Fills. White text on it passes WCAG AA. */
-    --primary: 223 100% 57%;
-    --primary-foreground: 0 0% 100%;
-
-    /* Same blue, light enough for text and icons on navy */
-    --sky: 221 100% 76%;
-
-    --secondary: 226 54% 23%;
-    --secondary-foreground: 226 100% 97%;
-
-    --muted: 226 54% 23%;
-    --muted-foreground: 226 45% 78%;
-
-    --accent: 226 54% 23%;
-    --accent-foreground: 226 100% 97%;
-
-    --success: 158 70% 52%;
-    --success-foreground: 225 67% 12%;
-
-    --highlight: 39 100% 56%;
-    --highlight-foreground: 225 67% 12%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 226 45% 29%;
-    --input: 226 45% 34%;
-    --ring: 39 100% 56%;
-
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--secondary);
+    --accent: var(--secondary);
+    --accent-foreground: var(--foreground);
+    --success: #1f9d6b;
+    --success-foreground: #ffffff;
+    --destructive: #b3261e;
+    --destructive-foreground: #ffffff;
+    --ring: var(--brand);
     --radius: 0.75rem;
+  }
 
-    --sidebar-background: 225 67% 12%;
-    --sidebar-foreground: 226 100% 97%;
-    --sidebar-primary: 223 100% 57%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 226 54% 23%;
-    --sidebar-accent-foreground: 226 100% 97%;
-    --sidebar-border: 226 45% 29%;
-    --sidebar-ring: 39 100% 56%;
+  .dark {
+    --background: color-mix(in oklab, var(--ink), black 12%);
+    --foreground: var(--paper);
+    --card: color-mix(in oklab, var(--ink), white 6%);
+    --stage: color-mix(in oklab, var(--ink), var(--main) 17%);
+    --secondary: color-mix(in oklab, var(--ink), white 15%);
+    --muted-foreground: color-mix(in oklab, var(--paper), var(--ink) 28%);
+    --border: color-mix(in oklab, var(--ink), white 20%);
+    --input: color-mix(in oklab, var(--ink), white 28%);
+    --brand: color-mix(in oklab, var(--main), white 38%);
+    --ring: var(--gold);
   }
 
   * {
@@ -65,7 +64,11 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
-    background: hsl(var(--background));
+    background: var(--background);
+    color-scheme: light;
+  }
+
+  html.dark {
     color-scheme: dark;
   }
 
@@ -74,29 +77,29 @@
   }
 
   ::selection {
-    background: hsl(var(--highlight));
-    color: hsl(var(--highlight-foreground));
+    background: var(--gold);
+    color: var(--ink);
   }
 
   :focus-visible {
-    outline: 2px solid hsl(var(--ring));
+    outline: 2px solid var(--ring);
     outline-offset: 3px;
   }
 }
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12;
   }
 
-  /* Archivo set wide. Width is animated on headings, so it lives in font-variation-settings. */
+  /* Archivo at the width of the wordmark */
   .display {
-    @apply font-extrabold leading-[0.98] tracking-[-0.025em];
+    @apply font-extrabold leading-[0.96] tracking-[-0.03em];
     font-variation-settings: "wdth" 118;
   }
 
   .display-sm {
-    @apply font-bold leading-tight tracking-[-0.01em];
+    @apply font-bold leading-tight tracking-[-0.015em];
     font-variation-settings: "wdth" 112;
   }
 
@@ -120,26 +123,26 @@
   }
 }
 
-/* Text cursor blink, used by the logo and the typed demo */
-@keyframes caret {
-  0%, 45% { opacity: 1; }
-  50%, 95% { opacity: 0; }
-  100% { opacity: 1; }
+/* Project panels pile up on screens tall and wide enough to show a whole panel */
+@media (min-width: 1024px) and (min-height: 680px) {
+  .pile {
+    position: sticky;
+    margin-bottom: 22vh;
+  }
 }
 
-.caret {
-  animation: caret 1s steps(1) infinite;
+/* The animated cursor replaces the normal one only while it is running */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
 }
 
-/* Logo in the header: the cursor blinks and the brackets nudge forward */
-.logo-mark .logo-top,
-.logo-mark .logo-bottom {
-  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+/* Theme change: only the circle in ThemeProvider moves, without the default cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
-
-.logo-link:hover .logo-top { transform: translateX(3px); }
-.logo-link:hover .logo-bottom { transform: translateX(5px); }
-.logo-link:hover .logo-stem { animation: caret 0.7s steps(1) infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

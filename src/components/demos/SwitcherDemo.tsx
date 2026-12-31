@@ -3,8 +3,8 @@ import { motion, useInView } from "framer-motion";
 import { ArrowLeftRight, ShieldCheck, UserRound } from "lucide-react";
 
 const sides = [
-  { role: "Administrator", note: "Sees every setting", icon: ShieldCheck, face: "bg-primary text-white", turn: 0 },
-  { role: "Customer", note: "Sees only the shop", icon: UserRound, face: "bg-highlight text-background", turn: 180 },
+  { role: "Administrator", note: "Sees every setting", icon: ShieldCheck, face: "bg-primary text-primary-foreground", turn: 0 },
+  { role: "Customer", note: "Sees only the shop", icon: UserRound, face: "bg-highlight text-highlight-foreground", turn: 180 },
 ];
 
 /** A 3D card with one account on each side. The button turns it over. */

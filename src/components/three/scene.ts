@@ -1,347 +1,301 @@
 import {
-  AmbientLight,
+  Color,
   DirectionalLight,
   ExtrudeGeometry,
-  Fog,
   Group,
   InstancedMesh,
   MathUtils,
   Mesh,
   MeshPhysicalMaterial,
-  MeshStandardMaterial,
   NeutralToneMapping,
   Object3D,
   PerspectiveCamera,
+  Plane,
   PMREMGenerator,
   Raycaster,
   Scene,
-  Shape,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { LOGO_SIZE, logoColors, logoShapes, type Point } from "@/lib/logo";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { bar, box, letters } from "@/lib/wordmark";
 
-const UNIT = 3.7 / LOGO_SIZE; // the logo grid is 3.7 world units tall
-const NAVY = 0x0a1433;
-const FLIGHT = 1.05; // seconds a bracket is in the air
-const INTRO_END = 2.4;
+const [X, Y, WIDTH, HEIGHT] = box;
+const DEPTH = 46;
+const BITS = 34; // small bars floating around the name
+const TAU = Math.PI * 2;
+
+export type SceneColours = { main: string; gold: string };
+export type HeroScene = { setColours: (colours: SceneColours) => void; dispose: () => void };
 
 type Piece = {
-  mesh: Mesh<ExtrudeGeometry, MeshPhysicalMaterial>;
+  mesh: Mesh;
   home: Vector3;
-  from: Vector3; // where it flies in from
-  fromSpin: Vector3;
-  away: Vector3; // where scrolling and clicking push it
-  awaySpin: Vector3;
-  start: number; // seconds
-  blinks?: boolean;
+  start: number; // seconds before it enters
+  isBar: boolean;
+  turn: Vector2; // current turn towards the pointer
+  lift: number;
+  spin: number; // left to turn after a click
+  spinWait: number;
 };
 
-const toShape = (points: Point[], cx: number, cy: number) => {
-  const shape = new Shape();
-  points.forEach(([x, y], i) => {
-    const px = (x - cx) * UNIT;
-    const py = (cy - y) * UNIT;
-    if (i === 0) shape.moveTo(px, py);
-    else shape.lineTo(px, py);
-  });
-  shape.closePath();
-  return shape;
+const easeOutBack = (t: number) => 1 + 2.1 * (t - 1) ** 3 + 1.1 * (t - 1) ** 2;
+const bounce = (t: number) => {
+  if (t < 0.45) return (t / 0.45) ** 2;
+  if (t < 0.78) return 1 - 0.16 * (1 - ((t - 0.615) / 0.165) ** 2);
+  return 1 - 0.035 * (1 - ((t - 0.89) / 0.11) ** 2);
 };
 
-const centre = (points: Point[]): Point => {
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
-  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+/** SVG coordinates run down the page. A half turn around x fixes that without mirroring the letters. */
+const extrude = (d: string) => {
+  const { paths } = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
+  const geometry = new ExtrudeGeometry(
+    paths.flatMap((path) => SVGLoader.createShapes(path)),
+    { depth: DEPTH, bevelEnabled: true, bevelThickness: 4, bevelSize: 2.4, bevelOffset: -1.2, bevelSegments: 5, curveSegments: 18 },
+  );
+  geometry.rotateX(Math.PI);
+  return geometry;
 };
 
-const easeOutBack = (t: number) => {
-  const c = 1.35;
-  return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
-};
-
-/**
- * Real-time 3D logo for the hero.
- * Intro: the cursor blinks, then the two brackets fly in and lock on to it.
- * After that it follows the pointer, can be dragged, bursts on click and comes apart on scroll.
- * With `still` it is drawn once, finished, and does not move.
- */
-export function createLogoScene(canvas: HTMLCanvasElement, { still }: { still: boolean }) {
+/** The name in 3D. Letters turn towards the pointer, spin when clicked and drift apart on scroll. */
+export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours, still: boolean): HeroScene => {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1;
 
   const scene = new Scene();
-  scene.fog = new Fog(NAVY, 9, 21);
   const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, 0.03);
-  scene.environment = environment.texture;
-  scene.environmentIntensity = 0.32;
+  const room = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = room.texture;
+  scene.environmentIntensity = 0.42;
+  const key = new DirectionalLight(0xffffff, 2.1);
+  key.position.set(-6, 8, 7);
+  scene.add(key);
 
-  const camera = new PerspectiveCamera(30, 1, 0.1, 40);
-  camera.position.z = 11;
+  const camera = new PerspectiveCamera(28, 1, 0.1, 100);
+  camera.position.z = 15;
 
-  const key = new DirectionalLight(0xffffff, 2.6);
-  key.position.set(-3, 5, 7);
-  const rim = new DirectionalLight(0x3d7bff, 3.2);
-  rim.position.set(6, -2, -4);
-  scene.add(new AmbientLight(0xffffff, 0.45), key, rim);
+  const mainColour = new Color(colours.main);
+  const goldColour = new Color(colours.gold);
+  const lacquer = new MeshPhysicalMaterial({ color: mainColour, roughness: 0.5, specularIntensity: 0.45, clearcoat: 0.18, clearcoatRoughness: 0.3 });
+  const metal = new MeshPhysicalMaterial({ color: goldColour, roughness: 0.3, metalness: 0.35, clearcoat: 0.5 });
 
-  // --- The logo ---------------------------------------------------------------
-  const logo = new Group();
-  scene.add(logo);
+  const word = new Group();
+  scene.add(word);
 
-  const makePiece = (name: keyof typeof logoShapes, motion: Omit<Piece, "mesh" | "home">): Piece => {
-    const [cx, cy] = centre(logoShapes[name]);
-    const geometry = new ExtrudeGeometry(toShape(logoShapes[name], cx, cy), {
-      depth: 0.85,
-      bevelEnabled: true,
-      bevelThickness: 0.055,
-      bevelSize: 0.05,
-      bevelOffset: -0.05,
-      bevelSegments: 5,
-    });
-    geometry.translate(0, 0, -0.425);
-    const material = new MeshPhysicalMaterial({
-      color: logoColors[name],
-      roughness: 0.42,
-      metalness: 0,
-      clearcoat: 0.55,
-      clearcoatRoughness: 0.12,
-    });
-    const mesh = new Mesh(geometry, material);
-    logo.add(mesh);
-    const home = new Vector3((cx - LOGO_SIZE / 2) * UNIT, (LOGO_SIZE / 2 - cy) * UNIT, 0);
-    return { mesh, home, ...motion };
+  const pieces: Piece[] = [];
+  const addPiece = (mesh: Mesh, start: number, isBar: boolean) => {
+    // Each piece turns around its own centre
+    mesh.geometry.computeBoundingBox();
+    const centre = mesh.geometry.boundingBox!.getCenter(new Vector3());
+    mesh.geometry.translate(-centre.x, -centre.y, -centre.z);
+    const home = new Vector3(centre.x - (X + WIDTH / 2), centre.y + (Y + HEIGHT / 2), 0);
+    word.add(mesh);
+    pieces.push({ mesh, home, start, isBar, turn: new Vector2(), lift: 0, spin: 0, spinWait: 0 });
   };
+  letters.forEach(({ d }, i) => addPiece(new Mesh(extrude(d), lacquer), 0.35 + i * 0.09, false));
+  const barGeometry = new RoundedBoxGeometry(bar.width, bar.height, DEPTH + 10, 4, bar.radius);
+  barGeometry.translate(bar.x + bar.width / 2, -(bar.y + bar.height / 2), 0);
+  addPiece(new Mesh(barGeometry, metal), 1.05, true);
 
-  const stem = makePiece("stem", {
-    from: new Vector3(),
-    fromSpin: new Vector3(),
-    away: new Vector3(-1.5, 0.5, 0.6),
-    awaySpin: new Vector3(0.3, -0.9, 0.35),
-    start: 0,
-    blinks: true,
+  // Small bars at different depths
+  const bitGeometry = new RoundedBoxGeometry(0.42, 0.12, 0.12, 3, 0.04);
+  const bits = [lacquer, metal].map((material) => {
+    const mesh = new InstancedMesh(bitGeometry, material, BITS / 2);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
   });
-  const top = makePiece("top", {
-    from: new Vector3(7, 3.4, 3),
-    fromSpin: new Vector3(2.2, 3.4, -1.4),
-    away: new Vector3(1.5, 1.6, 1.3),
-    awaySpin: new Vector3(-0.9, 1.1, 0.7),
-    start: 1,
-  });
-  const bottom = makePiece("bottom", {
-    from: new Vector3(7.5, -3.6, -2),
-    fromSpin: new Vector3(-2.4, -3.2, 1.6),
-    away: new Vector3(1.2, -1.7, -1.1),
-    awaySpin: new Vector3(0.8, -1.2, -0.8),
-    start: 1.22,
-  });
-  const pieces = [stem, top, bottom];
-
-  // --- Small brackets drifting in the distance ----------------------------------
-  const [bx, by] = centre(logoShapes.top);
-  const dustGeometry = new ExtrudeGeometry(toShape(logoShapes.top, bx, by), { depth: 0.35, bevelEnabled: false });
-  const dustMaterial = new MeshStandardMaterial({ color: 0x2b4fc4, roughness: 0.6 });
-  let seed = 7;
-  const between = (min: number, max: number) => {
-    seed = (seed * 16807) % 2147483647;
-    return MathUtils.lerp(min, max, seed / 2147483647);
-  };
-  const motes = Array.from({ length: 54 }, () => ({
-    x: between(-9, 9),
-    y: between(-6, 6),
-    z: between(-9, -2.5),
-    size: between(0.07, 0.2),
-    spin: between(-0.5, 0.5),
-    rise: between(0.05, 0.22),
-    phase: between(0, Math.PI * 2),
+  const random = MathUtils.seededRandom;
+  random(7);
+  const bitData = Array.from({ length: BITS }, (_, i) => ({
+    x: random() * 2 - 1,
+    y: random() * 2 - 1,
+    z: i % 3 ? -8 + random() * 5.5 : 2 + random() * 1.5, // behind the letters or in front, never through them
+    speed: 0.25 + random() * 0.5,
+    turn: random() * TAU,
+    size: 0.45 + random() * 0.9,
   }));
-  const dust = new InstancedMesh(dustGeometry, dustMaterial, motes.length);
-  dust.frustumCulled = false;
-  scene.add(dust);
+  const dummy = new Object3D();
 
-  // --- Interaction ----------------------------------------------------------------
-  const layout = { x: 0, y: 0, scale: 1 };
-  const pointer = new Vector2();
-  const tilt = new Vector2();
-  const drag = { active: false, id: -1, x: 0, y: 0, moved: 0, yaw: 0, pitch: 0 };
-  const burst = { value: 0, speed: 0 };
-  const raycaster = new Raycaster();
-
-  const hits = (event: PointerEvent) => {
-    const box = canvas.getBoundingClientRect();
-    const x = ((event.clientX - box.left) / box.width) * 2 - 1;
-    const y = -((event.clientY - box.top) / box.height) * 2 + 1;
-    raycaster.setFromCamera(new Vector2(x, y), camera);
-    return raycaster.intersectObject(logo).length > 0;
-  };
-
-  const onMove = (event: PointerEvent) => {
-    if (event.pointerType === "mouse") {
-      pointer.set((event.clientX / window.innerWidth) * 2 - 1, (event.clientY / window.innerHeight) * 2 - 1);
-    }
-    if (drag.active && event.pointerId === drag.id) {
-      const dx = event.clientX - drag.x;
-      const dy = event.clientY - drag.y;
-      drag.x = event.clientX;
-      drag.y = event.clientY;
-      drag.moved += Math.abs(dx) + Math.abs(dy);
-      drag.yaw += dx * 0.011;
-      drag.pitch = MathUtils.clamp(drag.pitch + dy * 0.007, -0.9, 0.9);
-    } else if (event.target === canvas) {
-      canvas.style.cursor = hits(event) ? "grab" : "";
-    }
-  };
-  const onDown = (event: PointerEvent) => {
-    if (!hits(event)) return;
-    Object.assign(drag, { active: true, id: event.pointerId, x: event.clientX, y: event.clientY, moved: 0 });
-    canvas.setPointerCapture(event.pointerId);
-    canvas.style.cursor = "grabbing";
-  };
-  const onUp = (event: PointerEvent) => {
-    if (!drag.active || event.pointerId !== drag.id) return;
-    drag.active = false;
-    canvas.style.cursor = "grab";
-    if (event.type === "pointerup" && drag.moved < 6) burst.speed = 7.5;
-  };
-
-  // --- One frame --------------------------------------------------------------------
-  const helper = new Object3D();
-  const draw = (time: number, dt: number) => {
-    const scroll = still ? 0 : MathUtils.clamp(window.scrollY / (canvas.clientHeight * 0.85), 0, 1.4);
-
-    // Spring that throws the pieces out and pulls them back
-    burst.speed += (-52 * burst.value - 7.5 * burst.speed) * dt;
-    burst.value += burst.speed * dt;
-    const apart = scroll * 1.5 + burst.value;
-
-    for (const { mesh, home, from, fromSpin, away, awaySpin, start, blinks } of pieces) {
-      const t = MathUtils.clamp((time - start) / FLIGHT, 0, 1);
-      const left = 1 - easeOutBack(t);
-      mesh.position.copy(home).addScaledVector(from, left).addScaledVector(away, apart);
-      mesh.rotation.set(
-        fromSpin.x * left + awaySpin.x * apart,
-        fromSpin.y * left + awaySpin.y * apart,
-        fromSpin.z * left + awaySpin.z * apart,
-      );
-      const blinkedOff = (time > 0.28 && time < 0.5) || (time > 0.74 && time < 0.94);
-      mesh.visible = blinks ? !blinkedOff : t > 0;
-    }
-    // The cursor takes a small knock as each bracket lands
-    const knock = (at: number) => (time > at ? Math.exp((at - time) * 7) * Math.sin((time - at) * 26) * 0.07 : 0);
-    stem.mesh.position.x -= knock(1.55) + knock(1.77);
-
-    const ease = 1 - Math.exp(-dt * 5);
-    tilt.lerp(pointer, ease);
-    if (!drag.active) {
-      const fullTurns = Math.round(drag.yaw / (Math.PI * 2)) * Math.PI * 2;
-      drag.yaw = MathUtils.lerp(drag.yaw, fullTurns, ease * 0.5);
-      drag.pitch = MathUtils.lerp(drag.pitch, 0, ease * 0.5);
-    }
-    const settle = MathUtils.smoothstep(time, 0.6, INTRO_END);
-    const sway = still ? 0 : Math.sin(time * 0.55) * 0.1 * settle;
-    const bob = still ? 0 : Math.sin(time * 0.8) * 0.06 * settle;
-    logo.rotation.set(
-      0.12 + tilt.y * 0.2 + drag.pitch + sway * 0.4,
-      -0.08 - 0.5 * settle + tilt.x * 0.32 + drag.yaw + sway,
-      0,
-    );
-    logo.position.set(layout.x, layout.y + bob + scroll * 0.5, 0);
-    logo.scale.setScalar(layout.scale);
-
-    motes.forEach((mote, i) => {
-      const y = MathUtils.euclideanModulo(mote.y + time * mote.rise + scroll * 2.4 + 6, 12) - 6;
-      const near = mote.z + 11; // closer brackets move more with the pointer
-      helper.position.set(mote.x - tilt.x * 0.05 * near, y + tilt.y * 0.04 * near, mote.z);
-      helper.rotation.set(time * mote.spin + mote.phase, time * mote.spin * 0.8, mote.phase);
-      helper.scale.setScalar(mote.size);
-      helper.updateMatrix();
-      dust.setMatrixAt(i, helper.matrix);
-    });
-    dust.instanceMatrix.needsUpdate = true;
-
-    renderer.render(scene, camera);
-  };
-
+  let viewWidth = 1;
+  let viewHeight = 1;
+  let scale = 1;
+  let baseY = 0;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    const viewH = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-    const viewW = viewH * camera.aspect;
-    if (w >= 1024) {
-      layout.x = Math.min(viewW * 0.262, 2.75);
-      layout.y = -0.05;
-      layout.scale = Math.min(0.9, viewW / 10.6);
-    } else {
-      layout.x = 0;
-      layout.y = viewH * 0.235;
-      layout.scale = Math.min(viewH * 0.3, viewW * 0.62) / 3.7;
-    }
-    // setSize clears the canvas, so draw again at once
-    draw(still ? INTRO_END : elapsed, 0);
+    viewHeight = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2));
+    viewWidth = viewHeight * camera.aspect;
+    const wide = w >= 1024;
+    scale = Math.min((viewWidth * (wide ? 0.8 : 0.86)) / WIDTH, (viewHeight * 0.46) / HEIGHT);
+    baseY = viewHeight * (wide ? 0.13 : 0.19);
+    word.scale.setScalar(scale);
   };
 
-  let last = performance.now();
-  let elapsed = 0;
+  const pointer = new Vector2(0, 0);
+  const smooth = new Vector2(0, 0);
+  const touchPoint = new Vector3();
+  const raycaster = new Raycaster();
+  const plane = new Plane(new Vector3(0, 0, 1), 0);
+  let hovering = false;
+
+  const setPointer = (event: PointerEvent) => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
+  };
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") return;
+    setPointer(event);
+    hovering = true;
+  };
+  const onLeave = () => {
+    hovering = false;
+    pointer.set(0, 0);
+  };
+  const onClick = (event: PointerEvent) => {
+    setPointer(event);
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(word.children)[0];
+    if (event.pointerType !== "mouse") pointer.set(0, 0);
+    if (!hit) return;
+    // The turn travels outwards from the letter that was pressed
+    const from = pieces.find((piece) => piece.mesh === hit.object)!.home.x;
+    pieces.forEach((piece) => {
+      piece.spin += TAU;
+      piece.spinWait = Math.abs(piece.home.x - from) * 0.0016;
+    });
+  };
+
+  let time = still ? 10 : 0;
+  let last = 0;
   let frame = 0;
-  let onScreen = true;
-  const tick = (now: number) => {
-    const dt = MathUtils.clamp((now - last) / 1000, 0, 1 / 30);
-    last = now;
-    elapsed += dt;
-    draw(elapsed, dt);
-    frame = requestAnimationFrame(tick);
-  };
-  // Only render while the hero is on screen and the tab is in front
-  const update = () => {
-    cancelAnimationFrame(frame);
-    if (still || !onScreen || document.hidden) return;
-    last = performance.now();
-    frame = requestAnimationFrame(tick);
+  let visible = true;
+  const targetMain = mainColour.clone();
+  const targetGold = goldColour.clone();
+
+  const draw = (delta: number) => {
+    time += delta;
+    const ease = 1 - Math.exp(-delta * 7);
+    smooth.lerp(pointer, still ? 1 : ease);
+    lacquer.color.lerp(targetMain, still ? 1 : ease * 0.6);
+    metal.color.lerp(targetGold, still ? 1 : ease * 0.6);
+
+    const scroll = still ? 0 : MathUtils.clamp(window.scrollY / Math.max(canvas.clientHeight, 1), 0, 1);
+    raycaster.setFromCamera(smooth, camera);
+    raycaster.ray.intersectPlane(plane, touchPoint);
+
+    word.position.set(0, baseY + (still ? 0 : Math.sin(time * 0.8) * 0.06) + scroll * 1.2, 0);
+    word.rotation.set(-0.08 - smooth.y * 0.12 + scroll * 0.5, -0.16 + smooth.x * 0.26, 0);
+
+    pieces.forEach((piece, i) => {
+      const { mesh, home, isBar } = piece;
+      const raw = MathUtils.clamp((time - piece.start) / (isBar ? 0.95 : 1.1), 0, 1);
+      const enter = isBar ? bounce(raw) : easeOutBack(raw);
+
+      // Closer to the pointer means a stronger turn
+      const dx = touchPoint.x - home.x * scale;
+      const dy = touchPoint.y - (baseY + home.y * scale);
+      const near = hovering && !still ? Math.exp(-(dx * dx + dy * dy) / 3.2) : 0;
+      piece.turn.x += (MathUtils.clamp(-dy, -1, 1) * near * 0.55 - piece.turn.x) * ease;
+      piece.turn.y += (MathUtils.clamp(dx, -1, 1) * near * 0.75 - piece.turn.y) * ease;
+      piece.lift += (near * 34 - piece.lift) * ease;
+
+      if (piece.spinWait > 0) piece.spinWait -= delta;
+      else piece.spin -= piece.spin * (1 - Math.exp(-delta * 4.2));
+
+      const side = i % 2 ? 1 : -1;
+      mesh.position.set(
+        home.x * (1 + scroll * 0.55),
+        home.y + (isBar ? (1 - enter) * 420 : (enter - 1) * 330) + scroll * side * 70,
+        piece.lift + scroll * side * 160,
+      );
+      mesh.rotation.set(
+        piece.turn.x + (isBar ? piece.spin : (1 - enter) * -1.9) + scroll * side * 0.9,
+        piece.turn.y + (isBar ? 0 : piece.spin) + scroll * side * 0.7,
+        isBar ? (1 - enter) * 0.5 : 0,
+      );
+    });
+
+    bitData.forEach((bit, i) => {
+      const reach = 1 + (3 - bit.z) * 0.05;
+      const travel = bit.y * 1.2 + time * bit.speed * 0.045 + scroll * bit.speed * 1.4;
+      const y = MathUtils.euclideanModulo(travel + 1.2, 2.4) - 1.2;
+      dummy.position.set(
+        bit.x * viewWidth * 0.62 * reach + smooth.x * bit.z * -0.05,
+        y * viewHeight * 0.55 * reach + smooth.y * bit.z * -0.05,
+        bit.z,
+      );
+      dummy.rotation.set(bit.turn + time * bit.speed * 0.5, bit.turn * 2 + time * bit.speed * 0.35, bit.turn);
+      // They shrink away before they reach the text at the bottom
+      const room = MathUtils.smoothstep(dummy.position.y / viewHeight, -0.16, 0);
+      dummy.scale.setScalar(bit.size * room * MathUtils.smoothstep(time, 0.2, 1.6));
+      dummy.updateMatrix();
+      bits[i % 2].setMatrixAt(i >> 1, dummy.matrix);
+    });
+    bits.forEach((mesh) => (mesh.instanceMatrix.needsUpdate = true));
+    renderer.render(scene, camera);
   };
 
-  const sizeWatcher = new ResizeObserver(resize);
-  sizeWatcher.observe(canvas);
-  const viewWatcher = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting;
-    update();
+  const loop = (now: number) => {
+    draw(Math.min((now - (last || now)) / 1000, 0.05));
+    last = now;
+    frame = requestAnimationFrame(loop);
+  };
+  const run = () => {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (visible && !still) frame = requestAnimationFrame(loop);
+  };
+
+  resize();
+  draw(0);
+  run();
+
+  const sizes = new ResizeObserver(() => {
+    resize();
+    if (still) draw(0);
   });
-  viewWatcher.observe(canvas);
-  document.addEventListener("visibilitychange", update);
+  sizes.observe(canvas);
+  // No work while the hero is off screen
+  const seen = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    run();
+  });
+  seen.observe(canvas);
   if (!still) {
-    window.addEventListener("pointermove", onMove, { passive: true });
-    canvas.addEventListener("pointerdown", onDown);
-    canvas.addEventListener("pointerup", onUp);
-    canvas.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerleave", onLeave);
+    canvas.addEventListener("click", onClick as EventListener);
   }
 
-  return () => {
-    cancelAnimationFrame(frame);
-    sizeWatcher.disconnect();
-    viewWatcher.disconnect();
-    document.removeEventListener("visibilitychange", update);
-    window.removeEventListener("pointermove", onMove);
-    canvas.removeEventListener("pointerdown", onDown);
-    canvas.removeEventListener("pointerup", onUp);
-    canvas.removeEventListener("pointercancel", onUp);
-    pieces.forEach(({ mesh }) => {
-      mesh.geometry.dispose();
-      mesh.material.dispose();
-    });
-    dustGeometry.dispose();
-    dustMaterial.dispose();
-    dust.dispose();
-    environment.dispose();
-    room.dispose();
-    pmrem.dispose();
-    renderer.dispose();
+  return {
+    setColours: (next) => {
+      targetMain.set(next.main);
+      targetGold.set(next.gold);
+      if (still) draw(0);
+    },
+    dispose: () => {
+      cancelAnimationFrame(frame);
+      sizes.disconnect();
+      seen.disconnect();
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("click", onClick as EventListener);
+      pieces.forEach(({ mesh }) => mesh.geometry.dispose());
+      bits.forEach((mesh) => mesh.dispose());
+      bitGeometry.dispose();
+      lacquer.dispose();
+      metal.dispose();
+      room.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+    },
   };
-}
+};

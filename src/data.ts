@@ -50,6 +50,9 @@ export const nav = [
   { label: "Contact", id: "contact" },
 ];
 
+/** Shown on the moving band under the hero */
+export const services = ["WordPress plugins", "WooCommerce", "React web apps", "API integrations", "Automation"];
+
 const repo = (name: string) => `${profile.github}/${name}`;
 
 export const plugins = {
@@ -125,12 +128,11 @@ export const timeline = [
 export type Tool = { name: string; path?: string };
 const tool = (name: string, icon?: { path: string }): Tool => ({ name, path: icon?.path });
 
-// Top layer first. `tone` picks the colour of the 3D plate.
-export const stack: { name: string; text: string; tone: "ice" | "blue" | "amber" | "steel"; tools: Tool[] }[] = [
+// One ring of the 3D drum per group, top ring first.
+export const stack: { name: string; text: string; tools: Tool[] }[] = [
   {
     name: "Interface",
     text: "What people see and click.",
-    tone: "ice",
     tools: [
       tool("React", siReact),
       tool("TypeScript", siTypescript),
@@ -147,7 +149,6 @@ export const stack: { name: string; text: string; tone: "ice" | "blue" | "amber"
   {
     name: "CMS and builders",
     text: "Where the content is managed.",
-    tone: "blue",
     tools: [
       tool("WordPress", siWordpress),
       tool("WooCommerce"),
@@ -159,7 +160,6 @@ export const stack: { name: string; text: string; tone: "ice" | "blue" | "amber"
   {
     name: "Backend",
     text: "Plugins, APIs and data.",
-    tone: "amber",
     tools: [
       tool("PHP", siPhp),
       tool("MySQL", siMysql),
@@ -171,7 +171,6 @@ export const stack: { name: string; text: string; tone: "ice" | "blue" | "amber"
   {
     name: "Automation and tools",
     text: "What keeps the work moving.",
-    tone: "steel",
     tools: [
       tool("n8n", siN8n),
       tool("Zapier", siZapier),

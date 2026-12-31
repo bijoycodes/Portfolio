@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Logo } from "@/components/Logo";
+import { Wordmark } from "@/components/Wordmark";
 
 const apps = [
-  { name: "Claude Code", face: "bg-highlight text-background", edge: "bg-[#b87400]" },
-  { name: "Cursor", face: "bg-foreground text-background", edge: "bg-[#9aa6cf]" },
-  { name: "ChatGPT", face: "bg-primary text-white", edge: "bg-[#143a9e]" },
+  { name: "Claude Code", face: "bg-highlight text-highlight-foreground", edge: "bg-[color-mix(in_oklab,var(--gold),black_30%)]" },
+  { name: "Cursor", face: "bg-foreground text-background", edge: "bg-[color-mix(in_oklab,var(--foreground),var(--background)_35%)]" },
+  { name: "ChatGPT", face: "bg-primary text-primary-foreground", edge: "bg-[color-mix(in_oklab,var(--main),black_35%)]" },
 ];
 
 const lit = "saturate(1) brightness(1)";
@@ -53,7 +53,7 @@ export const KeycardDemo = () => {
                 transition={{ duration: 0.35 }}
               >
                 <div className="flex items-start justify-between">
-                  <Logo mono className="h-8 w-8" />
+                  <Wordmark mono className="h-6 w-auto" />
                   <button
                     type="button"
                     role="switch"

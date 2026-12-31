@@ -1,25 +1,27 @@
-import { Navigation } from "@/components/Navigation";
-import { HeroSection } from "@/components/HeroSection";
-import { AboutSection } from "@/components/AboutSection";
-import { PortfolioSection } from "@/components/PortfolioSection";
-import { SkillsSection } from "@/components/SkillsSection";
-import { ContactSection } from "@/components/ContactSection";
+import { About } from "@/components/About";
+import { Band } from "@/components/Band";
+import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { Hero } from "@/components/Hero";
+import { Intro } from "@/components/Intro";
+import { Stack } from "@/components/Stack";
+import { Work } from "@/components/Work";
 
-const Index = () => {
-  return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-clip">
-      <Navigation />
-      <main>
-        <HeroSection />
-        <PortfolioSection />
-        <AboutSection />
-        <SkillsSection />
-        <ContactSection />
-      </main>
-      <Footer />
-    </div>
-  );
-};
+const Index = () => (
+  <div className="min-h-screen overflow-x-clip">
+    <Intro />
+    <Header />
+    <main>
+      <Hero />
+      <Band />
+      <Work />
+      <About />
+      <Stack />
+      <Contact />
+    </main>
+    <Footer />
+  </div>
+);
 
 export default Index;

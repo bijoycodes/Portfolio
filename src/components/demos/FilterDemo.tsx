@@ -3,8 +3,8 @@ import { Footprints, Shirt, ShoppingBag, type LucideIcon } from "lucide-react";
 import { useAutoplay } from "@/components/motion/useAutoplay";
 
 const kinds: Record<string, { icon: LucideIcon; tone: string }> = {
-  Shirts: { icon: Shirt, tone: "bg-primary text-white" },
-  Shoes: { icon: Footprints, tone: "bg-highlight text-background" },
+  Shirts: { icon: Shirt, tone: "bg-primary text-primary-foreground" },
+  Shoes: { icon: Footprints, tone: "bg-highlight text-highlight-foreground" },
   Bags: { icon: ShoppingBag, tone: "bg-foreground text-background" },
 };
 const filters = ["All", ...Object.keys(kinds)];

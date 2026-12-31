@@ -19,7 +19,7 @@ export const McpDemo = () => {
         initial={false}
         animate={at(0)}
         transition={spring}
-        className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-2.5 font-medium text-white"
+        className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-2.5 font-medium text-primary-foreground"
       >
         Which orders are still processing?
       </motion.p>
@@ -30,7 +30,7 @@ export const McpDemo = () => {
         transition={spring}
         className="flex w-full max-w-[19rem] items-center gap-3 self-start"
       >
-        <span className="rounded-lg bg-highlight px-3 py-1.5 text-sm font-bold text-background">get_orders</span>
+        <span className="rounded-lg bg-highlight px-3 py-1.5 text-sm font-bold text-highlight-foreground">get_orders</span>
         <span className="relative h-0.5 min-w-4 flex-1 bg-input" aria-hidden="true">
           <motion.span
             className="absolute -top-[5px] h-3 w-3 rounded-sm bg-highlight"

@@ -1,24 +1,29 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { FlipHeading } from "@/components/motion/FlipHeading";
 import { Button } from "@/components/ui/button";
-import { WideHeading } from "@/components/motion/WideHeading";
-import { logoColors, logoShapes, toPath } from "@/lib/logo";
+import { bar, box, letters } from "@/lib/wordmark";
 
 const NotFound = () => (
   <main className="wrap flex min-h-svh flex-col items-start justify-center py-20">
-    {/* The logo with its lower bracket fallen off */}
-    <svg viewBox="0 0 64 76" className="h-40 w-40 overflow-visible" aria-hidden="true">
-      <path d={toPath(logoShapes.stem)} fill={logoColors.stem} className="caret" />
-      <path d={toPath(logoShapes.top)} fill={logoColors.top} />
-      <motion.path
-        d={toPath(logoShapes.bottom)}
-        fill={logoColors.bottom}
+    {/* The logo with its bar sliding off */}
+    <svg viewBox={box.join(" ")} className="w-64 overflow-visible sm:w-80" aria-hidden="true">
+      {letters.map(({ char, d }) => (
+        <path key={char} d={d} fill="currentColor" />
+      ))}
+      <motion.rect
+        x={bar.x}
+        y={bar.y}
+        width={bar.width}
+        height={bar.height}
+        rx={bar.radius}
+        fill="var(--gold)"
         initial={{ x: 0, y: 0, rotate: 0 }}
-        animate={{ x: 26, y: 12, rotate: 58 }}
-        transition={{ type: "spring", stiffness: 70, damping: 9, delay: 0.7 }}
+        animate={{ x: 96, y: 14, rotate: 24 }}
+        transition={{ type: "spring", stiffness: 60, damping: 8, delay: 0.7 }}
       />
     </svg>
-    <WideHeading as="h1" lines={["This page", "doesn't exist"]} className="mt-10 text-[clamp(2.4rem,7vw,5rem)]" />
+    <FlipHeading as="h1" lines={["This page", "doesn't exist"]} className="mt-14 text-[clamp(2.2rem,7vw,5rem)]" />
     <p className="mt-5 text-lg text-muted-foreground">The link may be old, or the address has a typo.</p>
     <Button variant="primary" size="lg" className="mt-8" asChild>
       <Link to="/">Go to the home page</Link>

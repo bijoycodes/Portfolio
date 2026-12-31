@@ -13,8 +13,8 @@ const GAP = 7;
 const STEP = 8.5; // height in px of one hour
 
 const tones = {
-  low: { top: "#3D7BFF", left: "#1E48B8", right: "#2B5FE0" },
-  high: { top: "#FFB020", left: "#B87400", right: "#DB8F0C" },
+  low: { top: "var(--main)", left: "color-mix(in oklab, var(--main), black 38%)", right: "color-mix(in oklab, var(--main), black 18%)" },
+  high: { top: "var(--gold)", left: "color-mix(in oklab, var(--gold), black 32%)", right: "color-mix(in oklab, var(--gold), black 14%)" },
 };
 
 /** Month of logged hours as a 3D bar chart */
@@ -54,14 +54,14 @@ export const WorkLogDemo = () => {
               >
                 <div
                   className="absolute inset-0"
-                  style={{ background: value ? tone.top : "#24356E", transform: `translateZ(${height}px)` }}
+                  style={{ background: value ? tone.top : "var(--input)", transform: `translateZ(${height}px)` }}
                 />
                 {/* Front side */}
                 <div
                   className="absolute left-0 top-full w-full origin-top"
                   style={{
                     ...side,
-                    background: value ? tone.right : "#1b2a5c",
+                    background: value ? tone.right : "var(--border)",
                     transform: `translateZ(${height}px) rotateX(-90deg)`,
                   }}
                 />
@@ -70,7 +70,7 @@ export const WorkLogDemo = () => {
                   className="absolute left-0 top-0 h-full origin-left"
                   style={{
                     width: height,
-                    background: value ? tone.left : "#1b2a5c",
+                    background: value ? tone.left : "var(--border)",
                     transform: `translateZ(${height}px) rotateY(90deg)`,
                   }}
                 />
