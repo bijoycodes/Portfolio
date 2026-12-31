@@ -4,6 +4,7 @@ import { CountUp } from "@/components/motion/CountUp";
 import { FlipHeading } from "@/components/motion/FlipHeading";
 import { Tilt } from "@/components/motion/Tilt";
 import { WordReveal } from "@/components/motion/WordReveal";
+import { PlanetSpot } from "@/components/PlanetSpot";
 import { facts, profile, timeline } from "@/data";
 import photo from "@/assets/bijoy.jpg";
 
@@ -13,14 +14,14 @@ const Portrait = () => {
   const still = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const rotateY = useTransform(scrollYProgress, [0, 0.5, 1], still ? [0, 0, 0] : [-32, 0, 22]);
-  const barX = useTransform(scrollYProgress, [0, 0.5, 1], still ? ["0%", "0%", "0%"] : ["-45%", "0%", "38%"]);
+  const barX = useTransform(scrollYProgress, [0, 0.5, 1], still ? ["0%", "0%", "0%"] : ["2%", "12%", "24%"]);
 
   return (
     <div ref={ref} className="mx-auto w-full max-w-[27rem] [perspective:1400px]">
       <motion.div className="preserve-3d" style={{ rotateY }}>
         <Tilt max={12}>
           <motion.div
-            className="mb-5 h-12 w-[82%] rounded-xl bg-highlight sm:h-14"
+            className="mb-5 h-12 w-[72%] rounded-xl bg-highlight sm:h-14"
             style={{ x: barX, z: 90 }}
             aria-hidden="true"
           />
@@ -108,7 +109,10 @@ export const About = () => (
           </dl>
         </div>
       </div>
-      <Timeline />
+      <div className="relative">
+        <Timeline />
+        <PlanetSpot tone="gold" className="absolute -right-10 bottom-0 hidden w-52 xl:block" />
+      </div>
     </div>
   </section>
 );

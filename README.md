@@ -6,7 +6,7 @@
 
 My portfolio as a full-stack developer and team lead. Live at **<https://bijoydev.vercel.app>**.
 
-![The home page: the name Bijoy in 3D above the headline](public/og.png)
+![The home page: the headline next to the name Bijoy in 3D, in space](public/og.png)
 
 Built with React 18, TypeScript, Vite, Tailwind CSS, Three.js and Framer Motion.
 
@@ -34,7 +34,7 @@ Every push to `main` is deployed by Vercel.
 
 | What | Where |
 | --- | --- |
-| Links, projects, client work, experience, stack | `src/data.ts` |
+| Links, plugins, services, project steps, experience, stack | `src/data.ts` |
 | Headings and intro text | The section's file in `src/components/` |
 | Colour themes | `src/theme/palettes.ts` |
 | Photo | `src/assets/bijoy.jpg` |
@@ -46,9 +46,11 @@ Every push to `main` is deployed by Vercel.
 | --- | --- | --- |
 | Opening | `Intro.tsx` | The gold bar stretches across the screen and opens the page |
 | Header | `Header.tsx` | Gold bar over the active link, scroll progress, hides while reading down, full-screen menu on phones |
-| Hero | `Hero.tsx`, `three/` | The name in real-time 3D |
-| Moving band | `Band.tsx` | Services on a band that speeds up and leans with the scroll |
-| Work | `Work.tsx`, `demos/` | Project panels that pile up in 3D, with a small working demo for each plugin |
+| Space | `three/SpaceCanvas.tsx`, `three/space.ts` | Stars, clouds and planets behind the whole page |
+| Hero | `Hero.tsx`, `three/HeroCanvas.tsx`, `three/scene.ts` | The name in real-time 3D, with a ring of small bars in orbit |
+| Moving band | `Band.tsx` | Service names on a band that speeds up and leans with the scroll |
+| Work | `Work.tsx`, `demos/` | Plugins from GitHub: five with a small working demo, two as text |
+| Services | `Services.tsx` | What I do, and four project steps on a line that fills on scroll |
 | About | `About.tsx` | Photo with depth, text that lights up word by word, timeline that fills on scroll |
 | Stack | `Stack.tsx` | A 3D drum of tools. Drag it, or pick a group |
 | Contact | `Contact.tsx` | Section grows to full width, form tilts into place, live time in Dhaka |
@@ -57,27 +59,35 @@ Every push to `main` is deployed by Vercel.
 
 ### Colours and light or dark mode
 
-The floating button in the bottom corner switches between light and dark mode and between colour themes. The first visit follows the visitor's system setting, in red and gold. The choice is saved in the browser.
+The floating buttons in the bottom right corner switch between light and dark mode and between colour themes. On large screens they sit in the page margin. On small screens they leave while the visitor reads down. The first visit follows the visitor's system setting, in red and gold. The choice is saved in the browser.
 
 Each theme is four colours in `src/theme/palettes.ts`: `main`, `gold` (the bar), `ink` and `paper`. `src/index.css` mixes every other colour from them. Add a theme to that file and it appears in the switcher.
 
 A small script in `index.html` applies the saved theme before the page is drawn, so it never flashes in the wrong colours.
 
+### The space background
+
+- The mouse steers the camera. Stars near the pointer are pushed aside and grow. Scrolling flies forward, and fast scrolling stretches the stars.
+- Planets are placed with `<PlanetSpot />`, an empty box in the layout. The canvas draws a planet where the box is, so a planet never lies behind text. Leave about 30px around the box, because planets move a little with the mouse. They are shown from 1024px or 1280px wide.
+- `body` has no background colour, because the canvas lies behind it. The page colour is on `html`.
+- Drawing stops when the browser tab is hidden. Without WebGL, the plain page colour is shown.
+
 ### The 3D name
 
 - Letters turn towards the mouse, spin when clicked and drift apart on scroll.
+- It stands beside the headline on large screens and above it on small ones.
 - Three.js loads after the text, and rendering stops when the hero is off screen.
 - Without WebGL, the flat logo is shown.
 
 ### The cursor
 
-`Cursor.tsx` replaces the mouse cursor with the gold bar. It becomes a ring on links, a caret in text fields, and shows a word on elements with a `data-cursor` attribute, such as `data-cursor="Visit"`. It is off on touch screens.
+`Cursor.tsx` replaces the mouse cursor with the gold bar. It becomes a ring on links, a caret in text fields, and shows a word on elements with a `data-cursor` attribute, such as `data-cursor="Drag"`. It is off on touch screens.
 
 ### Shared animation parts
 
 `src/components/motion/` has `FlipHeading` (letters swing up in 3D), `WordReveal`, `Magnetic` (buttons lean towards the mouse), `Tilt`, `CountUp` and `useAutoplay` (runs a demo only while it is on screen, and stops when the visitor takes over).
 
-If the visitor's system asks for reduced motion, the opening and the custom cursor are off, the 3D name is a still picture and elements do not slide or turn.
+If the visitor's system asks for reduced motion, the opening and the custom cursor are off, the 3D name and the space background are still pictures and elements do not slide or turn.
 
 Do not animate `height` to `"auto"` with Framer Motion here. It resets the scroll position and stops links that jump to a section.
 

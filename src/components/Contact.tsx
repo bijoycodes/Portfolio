@@ -141,7 +141,7 @@ export const Contact = () => {
   const clipPath = useTransform(
     scrollYProgress,
     [0, 1],
-    still ? ["inset(0% 0% round 0px)", "inset(0% 0% round 0px)"] : ["inset(0% 9% round 60px)", "inset(0% 0% round 0px)"],
+    still ? ["inset(0% 0% round 0px)", "inset(0% 0% round 0px)"] : ["inset(0% 3.5% round 40px)", "inset(0% 0% round 0px)"],
   );
   const rotateX = useTransform(scrollYProgress, [0.2, 1], still ? [0, 0] : [26, 0]);
 

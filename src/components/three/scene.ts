@@ -25,7 +25,7 @@ import { bar, box, letters } from "@/lib/wordmark";
 
 const [X, Y, WIDTH, HEIGHT] = box;
 const DEPTH = 46;
-const BITS = 34; // small bars floating around the name
+const BITS = 48; // small bars in orbit around the name
 const TAU = Math.PI * 2;
 
 export type SceneColours = { main: string; gold: string };
@@ -112,18 +112,22 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
   const random = MathUtils.seededRandom;
   random(7);
   const bitData = Array.from({ length: BITS }, (_, i) => ({
-    x: random() * 2 - 1,
-    y: random() * 2 - 1,
-    z: i % 3 ? -8 + random() * 5.5 : 2 + random() * 1.5, // behind the letters or in front, never through them
-    speed: 0.25 + random() * 0.5,
+    angle: ((i + random() * 0.2) / BITS) * TAU,
+    reach: 0.64 + random() * 0.03, // distance from the middle, in word widths
+    rise: (random() - 0.5) * 0.02,
+    speed: 0.4 + random() * 0.5,
     turn: random() * TAU,
-    size: 0.45 + random() * 0.9,
+    size: 0.5 + random() * 0.4,
   }));
   const dummy = new Object3D();
+  const ahead = new Vector3();
+  const heading = new Vector3();
+  const sideways = new Vector3(1, 0, 0);
 
   let viewWidth = 1;
   let viewHeight = 1;
   let scale = 1;
+  let baseX = 0;
   let baseY = 0;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -134,8 +138,10 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
     viewHeight = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2));
     viewWidth = viewHeight * camera.aspect;
     const wide = w >= 1024;
-    scale = Math.min((viewWidth * (wide ? 0.8 : 0.86)) / WIDTH, (viewHeight * 0.46) / HEIGHT);
-    baseY = viewHeight * (wide ? 0.13 : 0.19);
+    // Beside the text on large screens, above it on small ones
+    scale = Math.min((viewWidth * (wide ? 0.27 : 0.6)) / WIDTH, (viewHeight * 0.3) / HEIGHT);
+    baseX = wide ? viewWidth * 0.245 : 0;
+    baseY = viewHeight * (wide ? 0.05 : 0.27);
     word.scale.setScalar(scale);
   };
 
@@ -191,7 +197,7 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
     raycaster.setFromCamera(smooth, camera);
     raycaster.ray.intersectPlane(plane, touchPoint);
 
-    word.position.set(0, baseY + (still ? 0 : Math.sin(time * 0.8) * 0.06) + scroll * 1.2, 0);
+    word.position.set(baseX, baseY + (still ? 0 : Math.sin(time * 0.8) * 0.06) + scroll * 1.2, 0);
     word.rotation.set(-0.08 - smooth.y * 0.12 + scroll * 0.5, -0.16 + smooth.x * 0.26, 0);
 
     pieces.forEach((piece, i) => {
@@ -200,9 +206,9 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
       const enter = isBar ? bounce(raw) : easeOutBack(raw);
 
       // Closer to the pointer means a stronger turn
-      const dx = touchPoint.x - home.x * scale;
+      const dx = touchPoint.x - (baseX + home.x * scale);
       const dy = touchPoint.y - (baseY + home.y * scale);
-      const near = hovering && !still ? Math.exp(-(dx * dx + dy * dy) / 3.2) : 0;
+      const near = hovering && !still ? Math.exp(-(dx * dx + dy * dy) / 1.1) : 0;
       piece.turn.x += (MathUtils.clamp(-dy, -1, 1) * near * 0.55 - piece.turn.x) * ease;
       piece.turn.y += (MathUtils.clamp(dx, -1, 1) * near * 0.75 - piece.turn.y) * ease;
       piece.lift += (near * 34 - piece.lift) * ease;
@@ -223,19 +229,26 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
       );
     });
 
+    // A tilted belt: in front it passes below the name, at the back above it
+    const belt = WIDTH * scale;
+    const tilt = 0.5 - smooth.y * 0.12;
+    const onBelt = (angle: number, reach: number, target: Vector3) => {
+      const near = Math.sin(angle) * reach;
+      const x = Math.cos(angle) * reach;
+      const y = -near * Math.sin(tilt);
+      return target.set(x - y * 0.12, y + x * 0.12, near * Math.cos(tilt));
+    };
     bitData.forEach((bit, i) => {
-      const reach = 1 + (3 - bit.z) * 0.05;
-      const travel = bit.y * 1.2 + time * bit.speed * 0.045 + scroll * bit.speed * 1.4;
-      const y = MathUtils.euclideanModulo(travel + 1.2, 2.4) - 1.2;
-      dummy.position.set(
-        bit.x * viewWidth * 0.62 * reach + smooth.x * bit.z * -0.05,
-        y * viewHeight * 0.55 * reach + smooth.y * bit.z * -0.05,
-        bit.z,
-      );
-      dummy.rotation.set(bit.turn + time * bit.speed * 0.5, bit.turn * 2 + time * bit.speed * 0.35, bit.turn);
-      // They shrink away before they reach the text at the bottom
-      const room = MathUtils.smoothstep(dummy.position.y / viewHeight, -0.16, 0);
-      dummy.scale.setScalar(bit.size * room * MathUtils.smoothstep(time, 0.2, 1.6));
+      const angle = bit.angle + time * 0.09 + scroll * 1.6;
+      const reach = belt * bit.reach * (1 + scroll * 0.8);
+      onBelt(angle, reach, dummy.position);
+      // Each bar points along its path
+      heading.copy(onBelt(angle + 0.02, reach, ahead)).sub(dummy.position).normalize();
+      dummy.quaternion.setFromUnitVectors(sideways, heading);
+      dummy.rotateX(bit.turn + time * bit.speed);
+      dummy.position.x += baseX;
+      dummy.position.y += baseY + bit.rise * belt;
+      dummy.scale.setScalar(bit.size * scale * 80 * MathUtils.smoothstep(time, 0.6 + i * 0.02, 1.8 + i * 0.02));
       dummy.updateMatrix();
       bits[i % 2].setMatrixAt(i >> 1, dummy.matrix);
     });
@@ -270,8 +283,8 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
   });
   seen.observe(canvas);
   if (!still) {
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerleave", onLeave);
+    window.addEventListener("pointermove", onMove);
+    document.documentElement.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("click", onClick as EventListener);
   }
 
@@ -285,8 +298,8 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
       cancelAnimationFrame(frame);
       sizes.disconnect();
       seen.disconnect();
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("click", onClick as EventListener);
       pieces.forEach(({ mesh }) => mesh.geometry.dispose());
       bits.forEach((mesh) => mesh.dispose());

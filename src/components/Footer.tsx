@@ -42,7 +42,7 @@ export const Footer = () => (
       {/* The logo builds itself: letters rise, then the bar drops on to the i and the j */}
       <motion.svg
         viewBox={box.join(" ")}
-        className="mt-12 w-full overflow-visible lg:mt-16"
+        className="mt-12 w-full max-w-[24rem] overflow-visible"
         role="img"
         aria-label="Bijoy"
         initial="hidden"

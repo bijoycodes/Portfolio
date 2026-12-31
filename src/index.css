@@ -45,9 +45,9 @@
   }
 
   .dark {
-    --background: color-mix(in oklab, var(--ink), black 12%);
+    --background: color-mix(in oklab, var(--ink), black 38%);
     --foreground: var(--paper);
-    --card: color-mix(in oklab, var(--ink), white 6%);
+    --card: color-mix(in oklab, var(--ink), white 4%);
     --stage: color-mix(in oklab, var(--ink), var(--main) 17%);
     --secondary: color-mix(in oklab, var(--ink), white 15%);
     --muted-foreground: color-mix(in oklab, var(--paper), var(--ink) 28%);
@@ -73,7 +73,8 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    /* No background here: the space canvas lies between the html colour and the page */
+    @apply text-foreground font-sans antialiased;
   }
 
   ::selection {
@@ -89,7 +90,7 @@
 
 @layer components {
   .wrap {
-    @apply mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12;
+    @apply mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-[5.25rem];
   }
 
   /* Archivo at the width of the wordmark */
@@ -120,14 +121,6 @@
   .backface-hidden {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-  }
-}
-
-/* Project panels pile up on screens tall and wide enough to show a whole panel */
-@media (min-width: 1024px) and (min-height: 680px) {
-  .pile {
-    position: sticky;
-    margin-bottom: 22vh;
   }
 }
 

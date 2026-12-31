@@ -45,61 +45,134 @@ export const profile = {
 
 export const nav = [
   { label: "Work", id: "portfolio" },
+  { label: "Services", id: "services" },
   { label: "About", id: "about" },
   { label: "Stack", id: "skills" },
   { label: "Contact", id: "contact" },
 ];
 
-/** Shown on the moving band under the hero */
-export const services = ["WordPress plugins", "WooCommerce", "React web apps", "API integrations", "Automation"];
+/** Section "What I can do for you". The names also run on the moving band. */
+export const services = [
+  {
+    name: "WordPress plugins",
+    text: "Custom plugins with their own admin screens, shortcodes, Elementor widgets and REST endpoints, for jobs that no ready-made plugin does.",
+  },
+  {
+    name: "WooCommerce",
+    text: "Shops that do more than the standard ones: product filters, extra product options, and changes to the cart, checkout and orders.",
+  },
+  {
+    name: "Websites",
+    text: "Custom WordPress, Webflow and Framer sites, with themes built for the content. Speed and SEO are part of the work.",
+  },
+  {
+    name: "React web apps",
+    text: "Interfaces in React, TypeScript and Tailwind CSS, from a single dynamic page to a full web app.",
+  },
+  {
+    name: "API integrations",
+    text: "Connecting a site to other systems, so data arrives by itself and nobody has to copy it by hand.",
+  },
+  {
+    name: "AI and automation",
+    text: "MCP servers that let AI apps work with a site, chatbots, RAG systems, and workflows in n8n and Zapier.",
+  },
+];
+
+export const steps = [
+  { title: "Requirements", text: "We talk about what you need and what it has to work with. You speak with me directly." },
+  { title: "Planning", text: "I pick the approach and the technology that fit the job, and plan the work with my team." },
+  { title: "Development", text: "We build it. I lead the team and write code myself, and solve the problems that come up on the way." },
+  { title: "Launch", text: "I put it live, check it on the real site and fix what needs fixing." },
+];
 
 const repo = (name: string) => `${profile.github}/${name}`;
 
+export type Plugin = {
+  name: string;
+  text: string;
+  points: string[];
+  tech: string[];
+  url: string;
+  download?: string;
+};
+
+// Checked against the README and code of each repository
 export const plugins = {
   keycard: {
     name: "SiteKeycard",
-    text: "Connects AI apps such as Claude Code, Cursor and ChatGPT to a WordPress site over MCP. Every app gets its own key that you can turn off, and every action is written to a log.",
+    text: "Connects AI apps such as Claude Code, Cursor and ChatGPT to a WordPress site over MCP. You ask in the chat, and the AI does the work on your site.",
+    points: [
+      "18 tools for content, WooCommerce, Elementor, plugins, themes and code",
+      "Every AI app gets its own key, and you can switch each key off",
+      "A log shows what you asked, what the AI did and what came back",
+      "A file change that crashes the site is undone",
+    ],
     tech: ["PHP", "React", "MCP"],
     url: repo("SiteKeycard"),
+    download: `${repo("SiteKeycard")}/releases/latest`,
   },
   filter: {
     name: "WooCommerce Ajax Filter",
-    text: "Filters shop products by category, price and attributes without reloading the page. Works with Elementor templates.",
-    tech: ["PHP", "WooCommerce", "Elementor"],
+    text: "Lets shoppers filter products by category, price and attributes without waiting for the page to reload.",
+    points: [
+      "Shows the products in your own Elementor template",
+      "Two shortcodes: one for the filter, one for the product grid",
+      "Works for guests and for customers who are logged in",
+    ],
+    tech: ["PHP", "WooCommerce", "Elementor", "Ajax"],
     url: repo("WooCommerce-Filter-with-Ajax-with-Elementor-Integration"),
   },
   mcp: {
     name: "MCP Commerce Connector",
-    text: "Gives AI clients read access to WooCommerce products and orders through one REST endpoint.",
-    tech: ["PHP", "MCP", "REST API"],
+    text: "Gives AI clients read access to a WooCommerce shop through one REST endpoint, so you can ask about products and orders in plain words.",
+    points: [
+      "Finds products by name, category and stock status",
+      "Finds orders by status, customer and date",
+      "Only administrators can use it, and there is nothing to configure",
+    ],
+    tech: ["PHP", "MCP", "WooCommerce", "REST API"],
     url: repo("MCP-Commerce-Connector"),
   },
   switcher: {
     name: "WP User Switcher",
-    text: "Lets an administrator see the site as any other user, then switch back with one click. No passwords needed.",
+    text: "Shows an administrator the site exactly as another user sees it. No passwords, no logging out and in again.",
+    points: [
+      "Find a user by name, email or role, then switch with one click",
+      "One click in the toolbar brings you back to your own account",
+      "Only administrators can switch, and every switch is checked on the server",
+    ],
     tech: ["PHP", "WordPress"],
     url: repo("WP-User-Switcher"),
   },
   worklog: {
     name: "Work Log",
-    text: "Everyone logs their tasks and hours for the day. Admins see the history as a list or a calendar and can export it to CSV.",
-    tech: ["JavaScript", "PHP", "Elementor"],
+    text: "A daily work log inside WordPress. Everyone writes down what they worked on and for how long, and managers see the whole picture.",
+    points: [
+      "Works out the hours from a start and end time",
+      "History as a list or a calendar, with CSV export",
+      "Ready-made screens as shortcodes and Elementor widgets",
+    ],
+    tech: ["JavaScript", "PHP", "Elementor", "REST API"],
     url: repo("Work-Log"),
   },
-};
+} satisfies Record<string, Plugin>;
 
-export const clientWork = [
+/** Shown under the large projects, without a demo */
+export const morePlugins: Plugin[] = [
   {
-    name: "Anixways",
-    url: "https://anixways.com",
-    text: "A custom WooCommerce plugin that imports products from supplier APIs, then keeps stock and prices up to date on a schedule. A price multiplier sets the selling price.",
-    flow: ["Supplier API", "Price multiplier", "WooCommerce store"],
+    name: "Tutor LMS Extension",
+    text: "Adds custom fields to courses in Tutor LMS. You fill them in inside the course builder, and show them anywhere on the site as Elementor dynamic tags.",
+    points: [],
+    tech: ["PHP", "Tutor LMS", "Elementor"],
+    url: repo("Tutor-LMS-Extension"),
   },
   {
-    name: "Interview Kickstart",
-    url: "https://interviewkickstart.com",
-    text: "Custom WordPress development connected to the client's backend for real-time data, with A/B testing, location-based content and all forms managed in one place.",
-    flow: ["Client backend", "Personalization", "WordPress pages"],
+    name: "Dark Controller",
+    text: "Adds dark mode to a WordPress site. Any button can become the switch. It follows the visitor's system setting at first and remembers their choice after that.",
+    points: [],
+    tech: ["PHP", "JavaScript"],
+    url: repo("Dark-Controller"),
   },
 ];
 

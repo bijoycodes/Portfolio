@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { Check, Moon, Palette, Sun, X } from "lucide-react";
 import { useTheme } from "@/theme/context";
+import { useMedia } from "@/hooks/use-media";
 import { palettes } from "@/theme/palettes";
 
 /** Middle of the pressed button. Works for the keyboard too, where the click has no position. */
@@ -17,6 +18,15 @@ export const ThemeSwitcher = () => {
   const box = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const dark = mode === "dark";
+  const roomy = useMedia("(min-width: 1024px)");
+  const [away, setAway] = useState(false);
+  const { scrollY } = useScroll();
+
+  // On small screens it would cover the text, so it leaves while reading down
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const before = scrollY.getPrevious() ?? 0;
+    if (Math.abs(y - before) > 4) setAway(y > before && y > 200);
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -37,14 +47,14 @@ export const ThemeSwitcher = () => {
   }, [open]);
 
   return (
-    <div ref={box} className="fixed bottom-5 right-5 z-[60] flex flex-col items-end gap-3 [perspective:900px] lg:bottom-7 lg:right-7">
+    <div ref={box} className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 [perspective:900px] lg:right-3">
       <AnimatePresence>
         {open && (
           <motion.div
             id="theme-panel"
             role="group"
             aria-label="Colour theme"
-            className="w-[17.5rem] origin-bottom-right rounded-2xl border border-border bg-popover p-3 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)]"
+            className="pointer-events-auto w-[17.5rem] origin-bottom-right rounded-2xl border border-border bg-popover p-3 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)]"
             initial={{ rotateX: -50, scale: 0.7, opacity: 0 }}
             animate={{ rotateX: 0, scale: 1, opacity: 1 }}
             exit={{ rotateX: -30, scale: 0.8, opacity: 0, transition: { duration: 0.18 } }}
@@ -81,10 +91,11 @@ export const ThemeSwitcher = () => {
       </AnimatePresence>
 
       <motion.div
-        className="flex items-center gap-1 rounded-2xl border border-border bg-popover p-1.5 shadow-[0_14px_40px_-12px_rgb(0_0_0/0.4)]"
-        initial={{ y: 90 }}
-        animate={{ y: 0 }}
-        transition={{ type: "spring", stiffness: 140, damping: 16, delay: 1.4 }}
+        className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-border bg-popover p-1 lg:flex-col shadow-[0_14px_40px_-12px_rgb(0_0_0/0.4)]"
+        initial={{ y: 130 }}
+        animate={{ y: away && !open && !roomy ? 130 : 0 }}
+        transition={{ type: "spring", stiffness: 160, damping: 20 }}
+        onFocusCapture={() => setAway(false)}
       >
         <button
           type="button"
