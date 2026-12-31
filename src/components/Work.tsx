@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Download } from "lucide-react";
+import { CourseDemo } from "@/components/demos/CourseDemo";
+import { DarkDemo } from "@/components/demos/DarkDemo";
 import { FilterDemo } from "@/components/demos/FilterDemo";
 import { KeycardDemo } from "@/components/demos/KeycardDemo";
 import { McpDemo } from "@/components/demos/McpDemo";
@@ -18,6 +20,8 @@ const projects: { plugin: Plugin; demo: ReactNode }[] = [
   { plugin: plugins.switcher, demo: <SwitcherDemo /> },
   { plugin: plugins.worklog, demo: <WorkLogDemo /> },
 ];
+
+const smallDemos = [<CourseDemo key="course" />, <DarkDemo key="dark" />];
 
 const Tech = ({ items }: { items: string[] }) => (
   <ul className="flex flex-wrap gap-1.5" aria-label="Built with">
@@ -46,10 +50,8 @@ const Project = ({ plugin, demo, flip }: { plugin: Plugin; demo: ReactNode; flip
     viewport={{ once: true, amount: 0.15 }}
     transition={{ type: "spring", stiffness: 70, damping: 18 }}
   >
-    <div className={`flex items-center justify-center overflow-hidden bg-stage/45 ${flip ? "lg:order-2" : ""}`}>
-      <div className="w-full max-w-[34rem]">{demo}</div>
-    </div>
-    <div className="flex flex-col items-start gap-5 p-6 sm:p-10 xl:p-12">
+    <div className={`overflow-hidden bg-stage/45 ${flip ? "lg:order-2" : ""}`}>{demo}</div>
+    <div className="flex flex-col items-start justify-center gap-5 p-6 sm:p-10 xl:p-12">
       <h3 className="display text-[clamp(1.7rem,2.7vw,2.5rem)]">{plugin.name}</h3>
       <p className="text-lg leading-relaxed text-muted-foreground">{plugin.text}</p>
       <ul className="space-y-2.5">
@@ -105,12 +107,15 @@ export const Work = () => (
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-12 lg:grid-cols-2 lg:gap-12">
-        {morePlugins.map((plugin) => (
-          <article key={plugin.name} className="glass flex flex-col items-start gap-4 rounded-[1.75rem] p-6 sm:p-10">
-            <h3 className="display-sm text-2xl">{plugin.name}</h3>
-            <p className="flex-1 leading-relaxed text-muted-foreground">{plugin.text}</p>
-            <Tech items={plugin.tech} />
-            <CodeLink plugin={plugin} />
+        {morePlugins.map((plugin, i) => (
+          <article key={plugin.name} className="glass flex flex-col overflow-hidden rounded-[1.75rem]">
+            <div className="bg-stage/45">{smallDemos[i]}</div>
+            <div className="flex flex-1 flex-col items-start gap-4 p-6 sm:p-10">
+              <h3 className="display-sm text-2xl">{plugin.name}</h3>
+              <p className="flex-1 leading-relaxed text-muted-foreground">{plugin.text}</p>
+              <Tech items={plugin.tech} />
+              <CodeLink plugin={plugin} />
+            </div>
           </article>
         ))}
       </div>

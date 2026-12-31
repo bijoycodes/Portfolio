@@ -57,7 +57,7 @@ export const About = () => (
           />
           <WordReveal
             className="mt-8 max-w-[40rem] text-xl leading-relaxed lg:text-2xl lg:leading-relaxed"
-            text="I work on both sides of a project: PHP and WordPress on one, JavaScript and React on the other. I take it from requirements and planning to deployment, and I talk to the client directly along the way."
+            text="I work on both sides of a project: PHP and WordPress on one, JavaScript and React on the other, and now React Native for mobile apps. I take it from requirements and planning to deployment, and I talk to the client directly along the way."
           />
           <dl className="mt-12 flex flex-wrap gap-x-16 gap-y-8">
             {facts.map(({ value, suffix, label }) => (

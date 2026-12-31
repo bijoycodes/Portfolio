@@ -45,6 +45,7 @@ export const profile = {
 
 export const nav = [
   { label: "Work", id: "portfolio" },
+  { label: "Apps", id: "apps" },
   { label: "Services", id: "services" },
   { label: "About", id: "about" },
   { label: "Experience", id: "experience" },
@@ -72,6 +73,10 @@ export const services = [
     text: "Interfaces in React, TypeScript and Tailwind CSS, from a single dynamic page to a full web app.",
   },
   {
+    name: "Mobile apps",
+    text: "Apps for iPhone and Android in React Native, from one codebase. They can share their data with your website.",
+  },
+  {
     name: "API integrations",
     text: "Connecting a site to other systems, so data arrives by itself and nobody has to copy it by hand.",
   },
@@ -79,6 +84,13 @@ export const services = [
     name: "AI and automation",
     text: "MCP servers that let AI apps work with a site, chatbots, RAG systems, and workflows in n8n and Zapier.",
   },
+];
+
+/** Next to the phones in the section about apps */
+export const appPoints = [
+  { title: "One codebase, two apps", text: "A new feature is written once and works on both systems." },
+  { title: "Connected to your website", text: "The app can use the same products, users and orders through a REST API." },
+  { title: "App, site and plugin together", text: "I can build all three, so they fit each other from the start." },
 ];
 
 export const steps = [
@@ -183,25 +195,85 @@ export const facts = [
   { value: 100, suffix: "+", label: "projects completed" },
 ];
 
-export const experience = [
+export type Job = {
+  when: string;
+  title: string;
+  place: string;
+  parts: { name?: string; points: string[] }[];
+  skills: string[];
+};
+
+/** Newest first. The jobs follow the published CV (`profile.cv`). */
+export const experience: Job[] = [
+  {
+    when: "Now",
+    title: "Mobile apps with React Native",
+    place: "New in my work",
+    parts: [
+      {
+        points: [
+          "I now build mobile apps too, for iPhone and Android from one codebase",
+          "The app, the website and the plugin behind them can come from one place",
+        ],
+      },
+    ],
+    skills: ["React Native", "React", "REST APIs"],
+  },
   {
     when: "2023 to now",
     title: "Full Stack Developer and Head of the Custom Development Team",
     place: "Forazitech",
-    points: [
-      "I lead the custom development team and still write code myself",
-      "We build client websites, ERP systems, custom plugins and web apps",
-      "Custom themes, WooCommerce solutions and REST API integrations for international clients",
+    parts: [
+      {
+        name: "Leading",
+        points: [
+          "I lead the custom development team: I assign the tasks and review the work",
+          "When something technical gets stuck, I find the cause and solve it",
+          "I still write code myself",
+        ],
+      },
+      {
+        name: "Building",
+        points: [
+          "Custom WordPress plugins, themes, WooCommerce solutions and REST API integrations for international clients",
+          "Client websites, ERP systems and web apps",
+          "Responsive Webflow websites with custom interactions",
+        ],
+      },
+      {
+        name: "Working with clients",
+        points: ["I collect the requirements, define the technical solution and give progress updates until delivery"],
+      },
     ],
+    skills: ["PHP", "WordPress", "WooCommerce", "React", "Webflow", "REST APIs", "Team lead"],
   },
   {
     when: "2022 to 2023",
     title: "WordPress Developer",
     place: "BdCalling",
-    points: [
-      "I ran WordPress projects from the requirements to the final delivery",
-      "Six months as Key Account Manager, looking after client accounts",
+    parts: [
+      {
+        points: [
+          "I ran several WordPress projects, from the requirements through development to the final delivery",
+          "I worked with developers and clients to solve technical problems and problems in the project",
+        ],
+      },
     ],
+    skills: ["WordPress", "Project delivery", "Problem solving"],
+  },
+  {
+    when: "Six months",
+    title: "Key Account Manager",
+    place: "BdCalling, during the same time",
+    parts: [
+      {
+        points: [
+          "I looked after client accounts and handled the communication and requirements",
+          "I planned projects and coordinated their delivery",
+        ],
+      },
+    ],
+    skills: ["Client communication", "Requirements", "Project planning"],
   },
 ];
 
@@ -222,6 +294,7 @@ export const stack: { name: string; text: string; tools: Tool[] }[] = [
     text: "What people see and click.",
     tools: [
       tool("React", siReact),
+      tool("React Native"),
       tool("TypeScript", siTypescript),
       tool("JavaScript", siJavascript),
       tool("Tailwind CSS", siTailwindcss),

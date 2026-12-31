@@ -35,7 +35,7 @@ export const Hero = () => (
         >
           <p className="text-lg leading-relaxed text-muted-foreground lg:text-xl lg:leading-relaxed">
             I'm {profile.name}, a full-stack developer in Dhaka. I lead a custom development team and build WordPress
-            plugins, web apps and API integrations for clients around the world.
+            plugins, web apps, mobile apps and API integrations for clients around the world.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Magnetic>

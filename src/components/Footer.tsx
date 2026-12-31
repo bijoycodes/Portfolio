@@ -94,7 +94,7 @@ export const Footer = () => {
           <div className="col-span-2 lg:col-span-1">
             <GrowingLogo />
             <p className="mt-7 max-w-[22rem] leading-relaxed text-muted-foreground">
-              WordPress plugins, web apps and API integrations, built in Dhaka for clients around the world.
+              WordPress plugins, web apps, mobile apps and API integrations, built in Dhaka for clients around the world.
             </p>
             <div className="mt-6">
               <Magnetic>

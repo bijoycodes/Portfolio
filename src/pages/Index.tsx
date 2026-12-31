@@ -1,4 +1,5 @@
 import { About } from "@/components/About";
+import { Apps } from "@/components/Apps";
 import { Band } from "@/components/Band";
 import { Contact } from "@/components/Contact";
 import { Education } from "@/components/Education";
@@ -25,6 +26,7 @@ const Index = () => (
       <Hero />
       <Band />
       <Work />
+      <Apps />
       <Services />
       <About />
       <Experience />
