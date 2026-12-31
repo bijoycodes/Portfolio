@@ -127,7 +127,7 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
   let viewWidth = 1;
   let viewHeight = 1;
   let scale = 1;
-  let baseX = 0;
+  const baseX = 0;
   let baseY = 0;
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -137,11 +137,10 @@ export const createHeroScene = (canvas: HTMLCanvasElement, colours: SceneColours
     camera.updateProjectionMatrix();
     viewHeight = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2));
     viewWidth = viewHeight * camera.aspect;
-    const wide = w >= 1024;
-    // Beside the text on large screens, above it on small ones
-    scale = Math.min((viewWidth * (wide ? 0.27 : 0.6)) / WIDTH, (viewHeight * 0.3) / HEIGHT);
-    baseX = wide ? viewWidth * 0.245 : 0;
-    baseY = viewHeight * (wide ? 0.05 : 0.27);
+    // Above the headline, a quarter down the screen. On small screens the canvas can be taller than the screen.
+    const screen = viewHeight * Math.min(1, window.innerHeight / h);
+    scale = Math.min(viewWidth * 0.52, screen * 0.33) / WIDTH;
+    baseY = viewHeight / 2 - screen * 0.25;
     word.scale.setScalar(scale);
   };
 

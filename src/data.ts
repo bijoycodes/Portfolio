@@ -43,15 +43,24 @@ export const profile = {
   cv: "https://drive.google.com/file/d/1SXseXc7HFbceG5FFlRBF0YHepLOO_eE5/view?usp=sharing",
 };
 
-export const nav = [
-  { label: "Work", id: "portfolio" },
-  { label: "Apps", id: "apps" },
-  { label: "Services", id: "services" },
-  { label: "About", id: "about" },
-  { label: "Experience", id: "experience" },
+/** All sections are in the menu. Those with `inBar` are also in the header on large screens. */
+export const nav: { label: string; id: string; inBar?: boolean }[] = [
+  { label: "Work", id: "portfolio", inBar: true },
+  { label: "Apps", id: "apps", inBar: true },
+  { label: "Services", id: "services", inBar: true },
+  { label: "About", id: "about", inBar: true },
+  { label: "Experience", id: "experience", inBar: true },
   { label: "Stack", id: "skills" },
   { label: "Education", id: "education" },
   { label: "Contact", id: "contact" },
+];
+
+/** The first screen. `headline` follows "I build". */
+export const offers = [
+  { name: "Plugins", headline: "WordPress plugins", text: "When no ready-made plugin fits" },
+  { name: "Web apps", headline: "web apps", text: "React and TypeScript, small or large" },
+  { name: "Mobile apps", headline: "mobile apps", text: "iPhone and Android, one codebase" },
+  { name: "AI tools", headline: "AI tools", text: "MCP servers, chatbots, automation" },
 ];
 
 /** Section "What I can do for you". The names also run on the moving band. */

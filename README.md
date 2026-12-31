@@ -6,7 +6,7 @@
 
 My portfolio as a full-stack developer and team lead. Live at **<https://bijoydev.vercel.app>**.
 
-![The home page: the headline next to the name Bijoy in 3D, in space](public/og.png)
+![The home page: the name Bijoy in 3D above the headline, in space](public/og.png)
 
 Built with React 18, TypeScript, Vite, Tailwind CSS, Three.js and Framer Motion.
 
@@ -34,7 +34,7 @@ Every push to `main` is deployed by Vercel.
 
 | What | Where |
 | --- | --- |
-| Links, plugins, services, project steps, experience, education, stack | `src/data.ts` |
+| Links, what the headline changes to, plugins, services, project steps, experience, education, stack | `src/data.ts` |
 | Headings and intro text | The section's file in `src/components/` |
 | Colour themes | `src/theme/palettes.ts` |
 | Photo | `src/assets/bijoy.jpg` |
@@ -45,9 +45,9 @@ Every push to `main` is deployed by Vercel.
 | Section | File | What moves |
 | --- | --- | --- |
 | Opening | `Intro.tsx` | The gold bar stretches across the screen and opens the page |
-| Header | `Header.tsx` | Gold bar over the active link, scroll progress, hides while reading down, full-screen menu on phones |
+| Header | `Header.tsx` | Floating glass bar that gets narrower on scroll, with a gold bar under the active link and a scroll progress line. Hides while reading down. The menu button opens all sections, on every screen size. `inBar` in `src/data.ts` sets which links are also in the bar |
 | Space | `three/SpaceCanvas.tsx`, `three/space.ts`, `three/planets.ts` | Stars, clouds and planets behind the whole page |
-| Hero | `Hero.tsx`, `three/HeroCanvas.tsx`, `three/scene.ts` | The name in real-time 3D, with a ring of small bars in orbit |
+| Hero | `Hero.tsx`, `three/HeroCanvas.tsx`, `three/scene.ts` | The name in real-time 3D with a ring of small bars in orbit. Below it, the headline "I build …" changes by itself, or when the visitor picks one of the `offers` from `src/data.ts` in the glass panel |
 | Moving band | `Band.tsx` | Service names on a band that speeds up and leans with the scroll |
 | Work | `Work.tsx`, `demos/` | Plugins from GitHub: seven with a working demo. Each one is a thick, solid 3D screen on glass that turns to the mouse (`Stage.tsx`) |
 | Apps | `Apps.tsx` | Mobile apps with React Native: one example app on two thick 3D phones, an iPhone and an Android, at the same time. The chosen product comes out of the screen |
@@ -83,7 +83,7 @@ Add the class `glass` to a panel. It is clear glass with a slight blur and a bri
 ### The 3D name
 
 - Letters turn towards the mouse, spin when clicked and drift apart on scroll.
-- It stands beside the headline on large screens and above it on small ones.
+- It stands above the headline, a quarter down the screen, on every screen size.
 - Three.js loads after the text, and rendering stops when the hero is off screen.
 - Without WebGL, the flat logo is shown.
 

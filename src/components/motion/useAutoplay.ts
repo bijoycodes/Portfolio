@@ -23,5 +23,5 @@ export const useAutoplay = <T extends HTMLElement>(count: number, ms: number) =>
     setStep(next);
   };
 
-  return { ref, step, pick, still };
+  return { ref, step, pick, still, playing: inView && !still && !touched };
 };
