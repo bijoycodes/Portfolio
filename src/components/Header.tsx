@@ -50,12 +50,12 @@ export const Header = () => {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
       <motion.div
-        className="wrap relative z-10 pt-3"
+        className="wrap relative z-10 pt-3 short:pt-1.5"
         initial={{ y: -90 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.8, delay: 0.75, ease }}
       >
-        <div className="glass glass-bar pointer-events-auto flex h-16 items-center justify-between gap-4 rounded-[1.25rem] pl-5 pr-2.5">
+        <div className="glass glass-bar pointer-events-auto flex h-16 items-center short:h-[3.25rem] justify-between gap-4 rounded-[1.25rem] pl-5 pr-2.5">
           <a href="#top" className="group/logo" aria-label="Bijoy, back to top" onClick={() => setOpen(false)}>
             <Wordmark className="h-7 w-auto" />
           </a>
@@ -117,7 +117,7 @@ export const Header = () => {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
           >
-            <div className="wrap grid min-h-full content-center gap-x-10 pb-8 pt-24 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(4,auto)] lg:gap-y-4">
+            <div className="wrap grid min-h-full content-center gap-x-10 pb-8 pt-24 split:grid-flow-col split:grid-cols-2 split:grid-rows-[repeat(4,auto)] lg:gap-y-4">
               {nav.map(({ label, id }, i) => (
                 <motion.a
                   key={id}

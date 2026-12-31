@@ -62,7 +62,7 @@ Every push to `main` is deployed by Vercel.
 
 ### Colours and light or dark mode
 
-The floating buttons in the bottom right corner switch between light and dark mode and between colour themes. On large screens they sit in the page margin. On small screens they leave while the visitor reads down. The first visit follows the visitor's system setting, in red and gold. The choice is saved in the browser.
+The floating buttons in the bottom right corner switch between light and dark mode and between colour themes. On large screens they sit in the page margin. On tablets they leave while the visitor reads down. On phones they are in the header. The first visit follows the visitor's system setting, in red and gold. The choice is saved in the browser.
 
 Each theme is four colours in `src/theme/palettes.ts`: `main`, `gold` (the bar), `ink` and `paper`. `src/index.css` mixes every other colour from them. White mode has its own mix: pure white with a light tint of `main` instead of grey, soft tinted stars, and planets in colours close to `main`. The globe is dark in both modes, so the name stands out on it. Add a theme to that file and it appears in the switcher.
 
@@ -83,7 +83,7 @@ Add the class `glass` to a panel. It is clear glass with a slight blur and a bri
 ### The 3D name
 
 - Letters turn towards the mouse, spin when clicked and drift apart on scroll.
-- It stands beside the headline on large screens and above it on small ones.
+- It stands beside the headline on large screens and on phones held sideways, and above it on other small screens (`split` in `tailwind.config.ts`).
 - Three.js loads after the text, and rendering stops when the hero is off screen.
 - Without WebGL, the flat logo is shown.
 - The globe swings from side to side, so Bangladesh always stays in view. The lines start in ten large cities (`CITIES` in `three/globe.ts`). They are decoration, not a list of clients.

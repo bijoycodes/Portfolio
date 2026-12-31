@@ -157,12 +157,13 @@ export const createHeroScene = (
     camera.updateProjectionMatrix();
     viewHeight = 2 * camera.position.z * Math.tan(MathUtils.degToRad(camera.fov / 2));
     viewWidth = viewHeight * camera.aspect;
-    const wide = w >= 1024;
+    const wide = window.matchMedia("(min-width: 1024px), (min-width: 640px) and (orientation: landscape)").matches; // as `split` in tailwind.config.ts
+    const tablet = !wide && w >= 768;
     // Beside the text on large screens, above it on small ones. There the canvas is taller than the screen.
     const screen = viewHeight * Math.min(1, window.innerHeight / h);
-    radius = wide ? Math.min(viewWidth * 0.19, screen * 0.34) : Math.min(viewWidth * 0.36, screen * 0.145);
+    radius = wide ? Math.min(viewWidth * 0.19, screen * 0.34) : Math.min(viewWidth * 0.36, screen * (tablet ? 0.185 : 0.145));
     baseX = wide ? viewWidth * 0.245 : 0;
-    baseY = wide ? viewHeight * -0.03 : viewHeight / 2 - screen * 0.255;
+    baseY = viewHeight / 2 - screen * (wide ? 0.53 : tablet ? 0.285 : 0.255);
     scale = (radius * 1.2) / WIDTH;
     // The globe stands behind the name. It is larger there, so it looks as large as `radius`.
     away = radius * 1.35;

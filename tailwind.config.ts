@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 import animate from "tailwindcss-animate";
 
 // Colours are plain CSS colours in variables, so themes can be any hex and opacity classes still work
@@ -97,5 +98,14 @@ export default {
       },
     },
   },
-  plugins: [animate],
+  plugins: [
+    animate,
+    plugin(({ addVariant }) => {
+      // First screen: text beside the globe. Also on phones held sideways. The same rule is in three/scene.ts.
+      addVariant("split", "@media (min-width: 1024px), (min-width: 640px) and (orientation: landscape)");
+      addVariant("tablet", "@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait)");
+      // Phones held sideways
+      addVariant("short", "@media (max-height: 500px)");
+    }),
+  ],
 } satisfies Config;

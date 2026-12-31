@@ -50,7 +50,7 @@ export const Hero = () => {
     <section
       id="top"
       ref={ref}
-      className="relative flex min-h-[max(100svh,660px)] items-end overflow-hidden lg:items-center"
+      className="relative flex min-h-[max(100svh,660px)] short:min-h-[100svh] items-end overflow-hidden split:items-center"
     >
       <PlanetSpot kind="crater" ring="bands" drift={[24, 10]} className="absolute left-1/2 top-[14%] hidden w-9 lg:block" />
       <Suspense fallback={null}>
@@ -58,9 +58,9 @@ export const Hero = () => {
       </Suspense>
 
       {/* Lets the pointer through to the 3D name, except on the text and buttons */}
-      <div className="wrap pointer-events-none relative pb-24 pt-[43svh] lg:pb-12 lg:pt-28">
-        <div className="lg:w-[52%]">
-          <h1 className="display text-[clamp(1.6rem,8.3vw,4rem)] lg:text-[clamp(2.6rem,4.2vw,4.25rem)]">
+      <div className="wrap pointer-events-none relative pb-24 pt-[43svh] tablet:pt-[50svh] split:pb-12 split:pt-28 short:pb-10 short:pt-[4.75rem]">
+        <div className="split:w-[52%]">
+          <h1 className="display text-[clamp(1.6rem,8.3vw,4rem)] split:text-[clamp(1.9rem,4.2vw,4.25rem)]">
             <span className="sr-only">I build WordPress plugins, web apps, mobile apps and AI tools</span>
             <span aria-hidden="true">
               <FlipLine text="I build" delay={0.7} />
@@ -115,12 +115,12 @@ export const Hero = () => {
                 </p>
               ))}
             </div>
-            {/* On phones the buttons come first, so they are on the first screen */}
-            <p className="order-1 mt-6 leading-relaxed text-muted-foreground lg:order-none lg:mt-3 lg:text-lg lg:leading-relaxed">
+            {/* On phones, also sideways, the buttons come first, so they are on the first screen */}
+            <p className="order-1 mt-6 leading-relaxed text-muted-foreground split:order-none split:mt-3 short:order-1 short:mt-6 split:text-lg split:leading-relaxed">
               I'm {profile.name}, a full-stack developer in Dhaka. I lead a custom development team, still write code myself,
               and work with clients around the world.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex short:mt-4 flex-wrap items-center gap-3">
               <Magnetic>
                 <Button variant="primary" size="lg" asChild>
                   <a href="#portfolio">See my work</a>
@@ -139,7 +139,7 @@ export const Hero = () => {
               {numbers.map(({ value, suffix, label }) => (
                 <div key={label} className="flex flex-col-reverse justify-end">
                   <dt className="mt-1 max-w-[8.5rem] text-sm leading-snug text-muted-foreground [text-wrap:balance]">{label}</dt>
-                  <dd className="display text-2xl lg:text-3xl">
+                  <dd className="display text-2xl split:text-3xl">
                     <CountUp to={value} suffix={suffix} />
                   </dd>
                 </div>

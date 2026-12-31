@@ -11,7 +11,7 @@ const originOf = (event: MouseEvent) => {
   return { x: left + width / 2, y: top + height / 2 };
 };
 
-/** Floating control: light or dark mode, and the colour of the whole site */
+/** Floating control: light or dark mode, and the colour of the whole site. On phones it lies in the header, where it covers nothing. */
 export const ThemeSwitcher = () => {
   const { palette, mode, setPalette, setMode } = useTheme();
   const [open, setOpen] = useState(false);
@@ -19,10 +19,11 @@ export const ThemeSwitcher = () => {
   const toggle = useRef<HTMLButtonElement>(null);
   const dark = mode === "dark";
   const roomy = useMedia("(min-width: 1024px)");
+  const phone = useMedia("(max-width: 639px)");
   const [away, setAway] = useState(false);
   const { scrollY } = useScroll();
 
-  // On small screens it would cover the text, so it leaves while reading down
+  // On tablets it would cover the text, so it leaves while reading down
   useMotionValueEvent(scrollY, "change", (y) => {
     const before = scrollY.getPrevious() ?? 0;
     if (Math.abs(y - before) > 4) setAway(y > before && y > 200);
@@ -47,14 +48,14 @@ export const ThemeSwitcher = () => {
   }, [open]);
 
   return (
-    <div ref={box} className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 [perspective:900px] lg:right-3">
+    <div ref={box} className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 [perspective:900px] max-sm:bottom-auto max-sm:right-[5.1rem] max-sm:top-[1.125rem] max-sm:flex-col-reverse lg:right-3">
       <AnimatePresence>
         {open && (
           <motion.div
             id="theme-panel"
             role="group"
             aria-label="Colour theme"
-            className="pointer-events-auto w-[17.5rem] origin-bottom-right glass glass-strong rounded-2xl p-3"
+            className="pointer-events-auto max-h-[calc(100dvh-6rem)] w-[17.5rem] overflow-y-auto origin-bottom-right max-sm:-mr-[4.1rem] max-sm:origin-top-right glass glass-strong rounded-2xl p-3"
             initial={{ rotateX: -50, scale: 0.7, opacity: 0 }}
             animate={{ rotateX: 0, scale: 1, opacity: 1 }}
             exit={{ rotateX: -30, scale: 0.8, opacity: 0, transition: { duration: 0.18 } }}
@@ -91,9 +92,9 @@ export const ThemeSwitcher = () => {
       </AnimatePresence>
 
       <motion.div
-        className="pointer-events-auto flex items-center gap-1 glass rounded-2xl p-1 lg:flex-col"
-        initial={{ y: 130 }}
-        animate={{ y: away && !open && !roomy ? 130 : 0 }}
+        className={`pointer-events-auto flex items-center gap-1 rounded-2xl p-1 lg:flex-col ${phone ? "" : "glass"}`}
+        initial={{ y: phone ? -90 : 130 }}
+        animate={{ y: away && !open && !roomy && !phone ? 130 : 0 }}
         transition={{ type: "spring", stiffness: 160, damping: 20 }}
         onFocusCapture={() => setAway(false)}
       >
