@@ -3,7 +3,6 @@ import { Check, ChevronLeft, Footprints, Plus, Shirt, ShoppingBag } from "lucide
 import { FlipHeading } from "@/components/motion/FlipHeading";
 import { Solid } from "@/components/motion/Solid";
 import { useAutoplay } from "@/components/motion/useAutoplay";
-import { Room } from "@/components/Stage";
 import { appPoints } from "@/data";
 
 const items = [
@@ -114,7 +113,7 @@ const Phone = ({ system, step, side }: { system: "iPhone" | "Android"; step: num
       <motion.div
         animate={{ y: [0, side * 10, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className={`preserve-3d relative aspect-[1/2.06] border-[5px] border-[var(--ink)] bg-[var(--ink)] [container-type:inline-size] ${
+        className={`preserve-3d relative aspect-[1/2.06] border-[5px] border-[var(--device)] bg-[var(--device)] [container-type:inline-size] ${
           system === "iPhone" ? "rounded-[13%/6.5%]" : "rounded-[8%/4%]"
         }`}
       >
@@ -125,14 +124,14 @@ const Phone = ({ system, step, side }: { system: "iPhone" | "Android"; step: num
           <Screen step={step} />
         </div>
         <span
-          className={`absolute left-1/2 top-[4.5cqw] -translate-x-1/2 rounded-full bg-[var(--ink)] ${
+          className={`absolute left-1/2 top-[4.5cqw] -translate-x-1/2 rounded-full bg-[var(--device)] ${
             system === "iPhone" ? "h-[8cqw] w-[30cqw]" : "h-[7cqw] w-[7cqw]"
           }`}
         />
         <Product step={step} side={side} />
       </motion.div>
     </motion.div>
-    <p className="mt-7 text-center font-semibold text-highlight-foreground">{system}</p>
+    <p className="mt-7 text-center font-semibold">{system}</p>
   </div>
 );
 
@@ -160,8 +159,8 @@ export const Apps = () => {
             ))}
           </ul>
         </div>
-        <Room tone="gold" className="rounded-[1.75rem] px-4 pb-8 pt-12 sm:pt-16">
-          <span className="absolute inset-x-[12%] bottom-16 -z-10 h-10 rounded-[50%] bg-black/45 blur-xl" aria-hidden="true" />
+        <div className="glass isolate overflow-hidden rounded-[1.75rem] px-4 pb-8 pt-12 sm:pt-16">
+          <span className="absolute inset-x-[12%] bottom-16 -z-10 h-10 rounded-[50%] bg-black/35 blur-xl" aria-hidden="true" />
           <div
             ref={ref}
             role="img"
@@ -171,7 +170,7 @@ export const Apps = () => {
             <Phone system="iPhone" step={step} side={1} />
             <Phone system="Android" step={step} side={-1} />
           </div>
-        </Room>
+        </div>
       </div>
     </section>
   );

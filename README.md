@@ -49,7 +49,7 @@ Every push to `main` is deployed by Vercel.
 | Space | `three/SpaceCanvas.tsx`, `three/space.ts` | Stars, clouds and planets behind the whole page |
 | Hero | `Hero.tsx`, `three/HeroCanvas.tsx`, `three/scene.ts` | The name in real-time 3D, with a ring of small bars in orbit |
 | Moving band | `Band.tsx` | Service names on a band that speeds up and leans with the scroll |
-| Work | `Work.tsx`, `demos/` | Plugins from GitHub: seven with a working demo. Each one stands in its own coloured room as a thick 3D screen that turns to the mouse (`Stage.tsx`) |
+| Work | `Work.tsx`, `demos/` | Plugins from GitHub: seven with a working demo. Each one is a thick, solid 3D screen on glass that turns to the mouse (`Stage.tsx`) |
 | Apps | `Apps.tsx` | Mobile apps with React Native: one example app on two thick 3D phones, an iPhone and an Android, at the same time. The chosen product comes out of the screen |
 | Services | `Services.tsx` | What I do, and four project steps on a line that fills on scroll |
 | About | `About.tsx` | Photo with depth, text that lights up word by word |

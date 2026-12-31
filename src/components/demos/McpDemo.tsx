@@ -102,7 +102,7 @@ export const McpDemo = () => {
         ))}
       </div>
 
-      <div className="relative max-w-[92%] self-start rounded-2xl rounded-bl-md bg-secondary px-4 py-3 text-secondary-foreground sm:text-lg">
+      <div className="relative max-w-[92%] self-start rounded-2xl rounded-bl-md bg-background px-4 py-3 sm:text-lg">
         {phase < 3 && (
           <span className="absolute left-4 top-5 flex gap-1.5" aria-hidden="true">
             {[0, 1, 2].map((dot) => (

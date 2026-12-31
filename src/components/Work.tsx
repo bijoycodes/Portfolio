@@ -55,7 +55,7 @@ const Project = ({ plugin, demo, icon, flip }: { plugin: Plugin; demo: ReactNode
     transition={{ type: "spring", stiffness: 70, damping: 18 }}
   >
     <div className={flip ? "lg:order-2" : ""}>
-      <Stage tone={flip ? "gold" : "main"} icon={icon} turn={flip ? 20 : -20} slab={plugin !== plugins.keycard}>
+      <Stage tone={flip ? "main" : "gold"} icon={icon} turn={flip ? 20 : -20} slab={plugin !== plugins.keycard}>
         {demo}
       </Stage>
     </div>
@@ -103,7 +103,7 @@ export const Work = () => (
       <div className="mt-12 space-y-8 lg:mt-16 lg:space-y-12">
         {projects.map(({ plugin, demo, icon }, i) => (
           <div key={plugin.name} className="relative">
-            {/* A planet behind the corner of the demo side, in the other colour than its room */}
+            {/* A planet behind the demo side, seen through the glass */}
             {i % 2 === 0 ? (
               <PlanetSpot tone="gold" moon drift={[14, 26]} className="absolute -left-28 bottom-10 hidden w-52 xl:block" />
             ) : (
@@ -117,7 +117,7 @@ export const Work = () => (
       <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-12 lg:grid-cols-2 lg:gap-12">
         {morePlugins.map((plugin, i) => (
           <article key={plugin.name} className="glass flex flex-col overflow-hidden rounded-[1.75rem]">
-            <Stage tone={i ? "gold" : "main"} icon={smallDemos[i].icon} turn={i ? 18 : -18} className="h-auto">
+            <Stage tone={i ? "main" : "gold"} icon={smallDemos[i].icon} turn={i ? 18 : -18} className="h-auto">
               {smallDemos[i].demo}
             </Stage>
             <div className="flex flex-1 flex-col items-start gap-4 p-6 sm:p-10">

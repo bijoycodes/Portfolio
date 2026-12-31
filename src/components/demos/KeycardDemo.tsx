@@ -7,8 +7,8 @@ import { Wordmark } from "@/components/Wordmark";
 
 const apps = [
   { name: "Claude Code", face: "bg-highlight text-highlight-foreground", edge: "bg-[color-mix(in_oklab,var(--gold),black_30%)]" },
-  { name: "Cursor", face: "bg-[var(--paper)] text-[var(--ink)]", edge: "bg-[color-mix(in_oklab,var(--paper),black_35%)]" },
-  { name: "ChatGPT", face: "bg-[var(--ink)] text-[var(--paper)]", edge: "bg-[color-mix(in_oklab,var(--ink),white_30%)]" },
+  { name: "Cursor", face: "bg-foreground text-background", edge: "bg-[color-mix(in_oklab,var(--foreground),var(--background)_35%)]" },
+  { name: "ChatGPT", face: "bg-primary text-primary-foreground", edge: "bg-[color-mix(in_oklab,var(--main),black_35%)]" },
 ];
 
 // Example requests. The tool names are the real ones of the plugin.
