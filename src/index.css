@@ -27,6 +27,8 @@
     --background: #ffffff;
     --foreground: var(--ink);
     --card: #ffffff;
+    --horizon-line: color-mix(in oklab, var(--main), transparent 45%);
+    --horizon-glow: color-mix(in oklab, var(--main), transparent 76%);
     --stage: color-mix(in oklab, white, var(--tint) 14%);
     --room: color-mix(in oklab, var(--tint), transparent 95%);
     --room-light: rgb(255 255 255 / 0.6);
@@ -72,6 +74,8 @@
     --background: color-mix(in oklab, var(--ink), black 38%);
     --foreground: var(--paper);
     --card: color-mix(in oklab, var(--ink), white 4%);
+    --horizon-line: color-mix(in oklab, var(--main), white 30%);
+    --horizon-glow: color-mix(in oklab, var(--main), transparent 38%);
     --stage: color-mix(in oklab, var(--ink), var(--main) 17%);
     --room: rgb(255 255 255 / 0.035);
     --room-light: rgb(255 255 255 / 0.05);
@@ -191,6 +195,14 @@
   /* Side of a 3D screen, lit from above */
   .slab-edge {
     background: linear-gradient(var(--slab-side-top), var(--slab-side));
+  }
+
+  /* The lit edge of a planet: a thin bright line with a soft glow on both sides (Contact.tsx) */
+  .horizon {
+    box-shadow:
+      inset 0 2px 0 var(--horizon-line),
+      inset 0 50px 110px -40px var(--horizon-glow),
+      0 -14px 70px -8px var(--horizon-glow);
   }
 
   .chip {

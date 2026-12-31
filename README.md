@@ -56,7 +56,7 @@ Every push to `main` is deployed by Vercel.
 | Experience | `Experience.tsx` | Timeline with a stop for every role: date and skills on one side, the work on the other. The gold bar travels down the line on scroll. Keep the jobs the same as in the published CV |
 | Stack | `Stack.tsx` | A 3D drum of tools. Drag it, or pick a group |
 | Education | `Education.tsx` | Glass cards that turn towards the mouse |
-| Contact | `Contact.tsx` | Section grows to full width, form tilts into place, live time in Dhaka |
+| Contact | `Contact.tsx` | Glass on the space background, without a solid colour. Behind it the lit edge of a planet rises on scroll and the gold bar travels over it. Form tilts into place, live time in Dhaka |
 | Footer | `Footer.tsx` | One glass panel: logo that builds itself, five page links, profile icons and back to top. Kept short on purpose |
 | 404 page | `pages/NotFound.tsx` | Logo with its bar sliding off |
 

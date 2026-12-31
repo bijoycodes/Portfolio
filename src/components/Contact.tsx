@@ -15,9 +15,9 @@ const EMAILJS_TEMPLATE_ID = "template_j5b979y";
 const EMAILJS_PUBLIC_KEY = "e-yY2fp51MTiCoj3l";
 
 const channels = [
-  { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}` },
-  { icon: MessageCircle, label: "WhatsApp", value: "Send a message", href: profile.whatsapp, external: true },
-  { icon: Phone, label: "Phone", value: profile.phone, href: `tel:${profile.phone}` },
+  { icon: Mail, label: "Email", value: profile.email, href: `mailto:${profile.email}`, tone: "bg-primary text-primary-foreground" },
+  { icon: MessageCircle, label: "WhatsApp", value: "Send a message", href: profile.whatsapp, external: true, tone: "bg-highlight text-highlight-foreground" },
+  { icon: Phone, label: "Phone", value: profile.phone, href: `tel:${profile.phone}`, tone: "bg-foreground text-background" },
 ];
 
 const field = "border-input bg-background text-base focus-visible:ring-highlight md:text-base";
@@ -119,54 +119,75 @@ const ContactForm = () => {
   );
 };
 
+/** Edge of a planet behind the section, with the gold bar travelling over it. Only light: the space stays visible. */
+const Horizon = ({ still }: { still: boolean }) => (
+  <div className="absolute left-1/2 top-[21%] aspect-square w-[260%] -translate-x-1/2 sm:w-[190%] lg:top-[46%] lg:w-[150%]">
+    <div className="horizon absolute inset-0 rounded-full" />
+    <motion.div
+      className="absolute inset-0"
+      initial={{ rotate: still ? 9 : -24 }}
+      animate={still ? undefined : { rotate: 24 }}
+      transition={{ duration: 16, ease: "linear", repeat: Infinity }}
+    >
+      <span className="absolute -top-[4px] left-1/2 h-[7px] w-12 -translate-x-1/2 rounded-[3px] bg-highlight" />
+    </motion.div>
+  </div>
+);
+
 export const Contact = () => {
   const time = useDhakaTime();
   const ref = useRef<HTMLElement>(null);
-  const still = useReducedMotion();
+  const still = Boolean(useReducedMotion());
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 15%"] });
-  // The section grows from a rounded card to the full width of the screen
-  const clipPath = useTransform(
-    scrollYProgress,
-    [0, 1],
-    still ? ["inset(0% 0% round 0px)", "inset(0% 0% round 0px)"] : ["inset(0% 3.5% round 40px)", "inset(0% 0% round 0px)"],
-  );
+  const rise = useTransform(scrollYProgress, [0, 1], still ? [0, 0] : [220, 0]);
   const rotateX = useTransform(scrollYProgress, [0.2, 1], still ? [0, 0] : [26, 0]);
 
   return (
-    <section id="contact" ref={ref}>
-      <motion.div className="bg-primary py-20 text-primary-foreground lg:py-32" style={{ clipPath }}>
-        <div className="wrap grid grid-cols-1 gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
-          <div>
-            <FlipHeading lines={["Tell me what", "you need built"]} className="text-[clamp(2.2rem,5.4vw,4.9rem)]" />
-            <p className="mt-6 max-w-md text-lg leading-relaxed">
-              I'm available for new projects. It's {time} here in Dhaka, and I usually reply within 24 hours.
-            </p>
+    <section id="contact" ref={ref} className="relative isolate py-20 lg:py-32">
+      <div
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden [mask-image:linear-gradient(transparent,#000_16%,#000_60%,transparent)]"
+        aria-hidden="true"
+      >
+        <motion.div className="absolute inset-0" style={{ y: rise }}>
+          <Horizon still={still} />
+        </motion.div>
+      </div>
 
-            <ul className="mt-10 max-w-md divide-y">
-              {channels.map(({ icon: Icon, label, value, href, external }) => (
-                <li key={label} className="border-primary-foreground/25">
-                  <a
-                    href={href}
-                    {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-                    className="group flex items-center gap-4 py-4"
+      <div className="wrap grid grid-cols-1 gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
+        <div>
+          <FlipHeading lines={["Tell me what", "you need built"]} className="text-[clamp(2.2rem,5.4vw,4.9rem)]" />
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted-foreground">
+            I'm available for new projects. It's {time} here in Dhaka, and I usually reply within 24 hours.
+          </p>
+
+          <ul className="mt-10 grid gap-3 sm:max-w-md">
+            {channels.map(({ icon: Icon, label, value, href, external, tone }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...(external && { target: "_blank", rel: "noopener noreferrer" })}
+                  className="glass group flex items-center gap-4 rounded-2xl p-3 pr-5"
+                >
+                  <span
+                    className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-105 ${tone}`}
                   >
-                    <Icon className="h-6 w-6 shrink-0 transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110" />
-                    <span className="min-w-0 flex-1 transition-transform duration-500 group-hover:translate-x-2">
-                      <span className="block text-sm">{label}</span>
-                      <span className="block truncate text-lg font-semibold">{value}</span>
-                    </span>
-                    <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <motion.div style={{ rotateX, transformPerspective: 1400, transformOrigin: "50% 100%" }}>
-            <ContactForm />
-          </motion.div>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1 transition-transform duration-500 group-hover:translate-x-1.5">
+                    <span className="block text-sm text-muted-foreground">{label}</span>
+                    <span className="block truncate text-lg font-semibold leading-snug">{value}</span>
+                  </span>
+                  <ArrowUpRight className="h-5 w-5 shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-      </motion.div>
+
+        <motion.div style={{ rotateX, transformPerspective: 1400, transformOrigin: "50% 100%" }}>
+          <ContactForm />
+        </motion.div>
+      </div>
     </section>
   );
 };
