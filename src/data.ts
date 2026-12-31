@@ -57,10 +57,10 @@ export const nav: { label: string; id: string; inBar?: boolean }[] = [
 
 /** The first screen. `headline` follows "I build". */
 export const offers = [
-  { name: "Plugins", headline: "WordPress plugins", text: "When no ready-made plugin fits" },
-  { name: "Web apps", headline: "web apps", text: "React and TypeScript, small or large" },
-  { name: "Mobile apps", headline: "mobile apps", text: "iPhone and Android, one codebase" },
-  { name: "AI tools", headline: "AI tools", text: "MCP servers, chatbots, automation" },
+  { name: "Plugins", headline: "WordPress plugins" },
+  { name: "Web apps", headline: "web apps" },
+  { name: "Mobile apps", headline: "mobile apps" },
+  { name: "AI tools", headline: "AI tools" },
 ];
 
 /** Section "What I can do for you". The names also run on the moving band. */

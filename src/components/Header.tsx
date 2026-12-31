@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { Marker } from "@/components/motion/Marker";
 import { Button } from "@/components/ui/button";
 import { Wordmark } from "@/components/Wordmark";
 import { nav } from "@/data";
+
+const ease = [0.16, 1, 0.3, 1] as const;
 
 /** Id of the section in the middle of the screen */
 const useActiveSection = () => {
@@ -24,21 +27,14 @@ const useActiveSection = () => {
   return active;
 };
 
+const inBar = nav.filter((item) => item.inBar);
+
 export const Header = () => {
   const active = useActiveSection();
   const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState("");
-  const [hidden, setHidden] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const { scrollY, scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
-
-  // Slides away while reading down, comes back on the way up
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const before = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 40);
-    if (Math.abs(y - before) > 4) setHidden(y > before && y > 500);
-  });
+  const [hovered, setHovered] = useState(-1);
+  const current = inBar.findIndex(({ id }) => id === active);
+  const marked = hovered >= 0 ? hovered : current;
 
   useEffect(() => {
     if (!open) return;
@@ -52,53 +48,41 @@ export const Header = () => {
   }, [open]);
 
   return (
-    <motion.header
-      className="pointer-events-none fixed inset-x-0 top-0 z-50"
-      animate={{ y: hidden && !open ? "-110%" : "0%" }}
-      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      onFocusCapture={() => setHidden(false)}
-    >
-      <div className="wrap relative z-10 pt-3">
-        <div
-          className={`glass glass-bar pointer-events-auto mx-auto flex h-16 items-center justify-between gap-4 rounded-[1.25rem] pl-5 pr-2.5 transition-[max-width] duration-700 ease-out ${
-            scrolled && !open ? "max-w-[54rem]" : "max-w-[78rem]"
-          }`}
-        >
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
+      <motion.div
+        className="wrap relative z-10 pt-3"
+        initial={{ y: -90 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.8, delay: 0.75, ease }}
+      >
+        <div className="glass glass-bar pointer-events-auto flex h-16 items-center justify-between gap-4 rounded-[1.25rem] pl-5 pr-2.5">
           <a href="#top" className="group/logo" aria-label="Bijoy, back to top" onClick={() => setOpen(false)}>
             <Wordmark className="h-7 w-auto" />
           </a>
 
-          <nav aria-label="Main" className="hidden items-center lg:flex" onPointerLeave={() => setHovered("")}>
-            {nav
-              .filter(({ inBar }) => inBar)
-              .map(({ label, id }) => (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  aria-current={active === id ? "true" : undefined}
-                  onPointerEnter={() => setHovered(id)}
-                  onClick={() => setOpen(false)}
-                  className={`relative whitespace-nowrap px-4 py-2.5 font-semibold transition-colors ${
-                    active === id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {hovered === id && (
-                    <motion.span
-                      layoutId="nav-hover"
-                      className="absolute inset-0 -z-10 rounded-xl bg-secondary"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                    />
-                  )}
-                  {active === id && (
-                    <motion.span
-                      layoutId="nav-bar"
-                      className="absolute inset-x-4 bottom-1 h-[4px] rounded-[2px] bg-highlight"
-                      transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                    />
-                  )}
-                  {label}
-                </a>
-              ))}
+          <nav aria-label="Main" className="relative hidden items-center lg:flex" onPointerLeave={() => setHovered(-1)}>
+            {inBar.map(({ label, id }, i) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                aria-current={active === id ? "true" : undefined}
+                onPointerEnter={() => setHovered(i)}
+                onClick={() => setOpen(false)}
+                className={`whitespace-nowrap px-4 py-3 font-semibold transition-colors duration-300 ${
+                  marked === i ? "text-foreground" : "text-muted-foreground"
+                }`}
+              >
+                {label}
+              </a>
+            ))}
+            {/* One bar for everything: it follows the mouse, then goes back to the section on screen */}
+            <Marker
+              of="a"
+              index={marked}
+              className={`transition-opacity duration-300 after:absolute after:inset-x-4 after:bottom-1.5 after:h-[4px] after:rounded-[2px] after:bg-highlight ${
+                marked < 0 ? "opacity-0" : "opacity-100"
+              }`}
+            />
           </nav>
 
           <div className="flex items-center gap-2">
@@ -119,16 +103,8 @@ export const Header = () => {
               <motion.span className="h-[3px] w-5 rounded-sm bg-foreground" animate={open ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }} />
             </button>
           </div>
-
-          {/* How far down the page. Grows from the middle, so it does not look like a line under the logo. */}
-          <span
-            className={`absolute inset-x-5 -bottom-px h-[2px] overflow-hidden rounded-full bg-foreground/20 transition-opacity duration-500 ${scrolled ? "" : "opacity-0"}`}
-            aria-hidden="true"
-          >
-            <motion.span className="block h-full bg-highlight" style={{ scaleX: progress }} />
-          </span>
         </div>
-      </div>
+      </motion.div>
 
       <AnimatePresence>
         {open && (
@@ -136,21 +112,21 @@ export const Header = () => {
             id="site-menu"
             aria-label="All sections"
             className="pointer-events-auto fixed inset-0 h-[100dvh] overflow-y-auto bg-background/85 backdrop-blur-2xl"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.5, ease: [0.76, 0, 0.24, 1] }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
           >
-            <div className="wrap grid min-h-full content-center gap-x-10 pb-8 pt-24 [perspective:900px] lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(4,auto)] lg:gap-y-4">
+            <div className="wrap grid min-h-full content-center gap-x-10 pb-8 pt-24 lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(4,auto)] lg:gap-y-4">
               {nav.map(({ label, id }, i) => (
                 <motion.a
                   key={id}
                   href={`#${id}`}
                   onClick={() => setOpen(false)}
-                  className="display group w-fit origin-bottom py-1.5 text-[clamp(1.9rem,min(10vw,6.6svh),4rem)]"
-                  initial={{ rotateX: -80, opacity: 0 }}
-                  animate={{ rotateX: 0, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 120, damping: 15, delay: 0.15 + i * 0.05 }}
+                  className="display group w-fit py-1.5 text-[clamp(1.9rem,min(10vw,6.6svh),4rem)]"
+                  initial={{ y: 28, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ duration: 0.55, delay: 0.05 + i * 0.035, ease }}
                 >
                   {label}
                   <span className="block h-1.5 origin-left scale-x-0 rounded-[3px] bg-highlight transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100" />
@@ -160,6 +136,6 @@ export const Header = () => {
           </motion.nav>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 };

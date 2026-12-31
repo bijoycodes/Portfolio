@@ -4,17 +4,17 @@ import { motion } from "framer-motion";
 type Place = { x: number; y: number; width: number; height: number };
 
 /**
- * Slides to the chosen button of a group. Put it inside the group, which needs `relative`.
+ * Slides to the chosen button (or link, with `of="a"`) of a group. Put it inside the group, which needs `relative`.
  * It reads the layout position and not the position on screen, so it is also exact on a tilted 3D screen.
  * (Framer Motion's own `layout` and `layoutId` are not: they measure the tilted shape.)
  */
-export const Marker = ({ index, className }: { index: number; className: string }) => {
+export const Marker = ({ index, className, of = "button" }: { index: number; className: string; of?: "button" | "a" }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const [place, setPlace] = useState<Place | null>(null);
 
   useLayoutEffect(() => {
     const group = ref.current?.parentElement;
-    const button = group?.querySelectorAll("button")[index];
+    const button = group?.querySelectorAll<HTMLElement>(of)[index];
     if (!group || !button) return;
     const measure = () =>
       setPlace({ x: button.offsetLeft, y: button.offsetTop, width: button.offsetWidth, height: button.offsetHeight });
@@ -23,7 +23,7 @@ export const Marker = ({ index, className }: { index: number; className: string 
     observer.observe(group);
     observer.observe(button);
     return () => observer.disconnect();
-  }, [index]);
+  }, [index, of]);
 
   return (
     <span ref={ref} className="pointer-events-none absolute left-0 top-0" aria-hidden="true">
