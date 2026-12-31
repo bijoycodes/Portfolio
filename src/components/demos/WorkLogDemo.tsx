@@ -37,7 +37,7 @@ export const WorkLogDemo = () => {
   const total = worked.reduce((sum, value) => sum + value, 0);
 
   return (
-    <div ref={ref} className="flex h-full min-h-[31rem] flex-col p-4 sm:p-6">
+    <div ref={ref} className="flex h-full min-h-[31rem] flex-col p-3 sm:p-5">
       <div className="flex gap-1 rounded-2xl bg-background p-2" role="group" aria-label="Choose an example person">
         {people.map((person, i) => (
           <button
@@ -60,45 +60,48 @@ export const WorkLogDemo = () => {
       </div>
 
       <div className="flex min-h-[17rem] flex-1 items-center justify-center overflow-hidden">
-        <motion.div
-          role="img"
-          aria-label={`Example: hours the ${name.toLowerCase()} logged each day over four weeks, as a 3D bar chart`}
-          className="preserve-3d relative mt-14 scale-[0.68] sm:scale-100"
-          style={{ width: 7 * CELL + 6 * GAP, height: 4 * CELL + 3 * GAP }}
-          initial={{ rotateX: 58, rotateZ: -70 }}
-          whileInView={{ rotateX: 58, rotateZ: -38 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ type: "spring", stiffness: 30, damping: 12 }}
-          onPointerLeave={() => setDay(null)}
-        >
-          {hours.map((value, i) => {
-            const row = Math.floor(i / 7);
-            const column = i % 7;
-            const tone = !value ? tones.off : value >= 8 ? tones.high : tones.low;
-            const side = "absolute transition-colors duration-500";
-            return (
-              <motion.div
-                key={i}
-                className="preserve-3d absolute"
-                style={{ left: column * (CELL + GAP), top: row * (CELL + GAP), width: CELL, height: CELL }}
-                initial={{ scaleZ: 0.02 }}
-                animate={{ scaleZ: Math.max(value / 8, 0.03) * (day === i ? 1.25 : 1) }}
-                transition={{ type: "spring", stiffness: 110, damping: 13, delay: day === null ? (row + column) * 0.045 : 0 }}
-                onPointerEnter={() => setDay(i)}
-              >
-                <div className={`${side} inset-0`} style={{ background: tone.top, transform: `translateZ(${FULL}px)` }} />
-                <div
-                  className={`${side} left-0 top-full w-full origin-top`}
-                  style={{ height: FULL, background: tone.right, transform: `translateZ(${FULL}px) rotateX(-90deg)` }}
-                />
-                <div
-                  className={`${side} left-0 top-0 h-full origin-left`}
-                  style={{ width: FULL, background: tone.left, transform: `translateZ(${FULL}px) rotateY(90deg)` }}
-                />
-              </motion.div>
-            );
-          })}
-        </motion.div>
+        {/* Its own box, because the animation below sets the transform of the city itself */}
+        <div className="scale-[0.72] sm:scale-100">
+          <motion.div
+            role="img"
+            aria-label={`Example: hours the ${name.toLowerCase()} logged each day over four weeks, as a 3D bar chart`}
+            className="preserve-3d relative mt-14"
+            style={{ width: 7 * CELL + 6 * GAP, height: 4 * CELL + 3 * GAP }}
+            initial={{ rotateX: 58, rotateZ: -70 }}
+            whileInView={{ rotateX: 58, rotateZ: -38 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ type: "spring", stiffness: 30, damping: 12 }}
+            onPointerLeave={() => setDay(null)}
+          >
+            {hours.map((value, i) => {
+              const row = Math.floor(i / 7);
+              const column = i % 7;
+              const tone = !value ? tones.off : value >= 8 ? tones.high : tones.low;
+              const side = "absolute transition-colors duration-500";
+              return (
+                <motion.div
+                  key={i}
+                  className="preserve-3d absolute"
+                  style={{ left: column * (CELL + GAP), top: row * (CELL + GAP), width: CELL, height: CELL }}
+                  initial={{ scaleZ: 0.02 }}
+                  animate={{ scaleZ: Math.max(value / 8, 0.03) * (day === i ? 1.25 : 1) }}
+                  transition={{ type: "spring", stiffness: 110, damping: 13, delay: day === null ? (row + column) * 0.045 : 0 }}
+                  onPointerEnter={() => setDay(i)}
+                >
+                  <div className={`${side} inset-0`} style={{ background: tone.top, transform: `translateZ(${FULL}px)` }} />
+                  <div
+                    className={`${side} left-0 top-full w-full origin-top`}
+                    style={{ height: FULL, background: tone.right, transform: `translateZ(${FULL}px) rotateX(-90deg)` }}
+                  />
+                  <div
+                    className={`${side} left-0 top-0 h-full origin-left`}
+                    style={{ width: FULL, background: tone.left, transform: `translateZ(${FULL}px) rotateY(90deg)` }}
+                  />
+                </motion.div>
+              );
+            })}
+          </motion.div>
+        </div>
       </div>
 
       <dl className="grid grid-cols-3 gap-2 sm:gap-3">

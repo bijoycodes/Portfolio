@@ -3,25 +3,26 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Footprints, Shirt, ShoppingBag, type LucideIcon } from "lucide-react";
 import { useAutoplay } from "@/components/motion/useAutoplay";
 
-const kinds: Record<string, { icon: LucideIcon; tone: string }> = {
-  Shirts: { icon: Shirt, tone: "bg-primary text-primary-foreground" },
-  Shoes: { icon: Footprints, tone: "bg-highlight text-highlight-foreground" },
-  Bags: { icon: ShoppingBag, tone: "bg-foreground text-background" },
-};
+const kinds: Record<string, LucideIcon> = { Shirts: Shirt, Shoes: Footprints, Bags: ShoppingBag };
+const tones = [
+  "bg-primary text-primary-foreground",
+  "bg-highlight text-highlight-foreground",
+  "bg-foreground text-background",
+];
 const filters = ["All", ...Object.keys(kinds)];
 const TOP = 90;
 
 // Example products
 const products = [
-  { name: "Linen shirt", kind: "Shirts", price: 24 },
-  { name: "Canvas bag", kind: "Bags", price: 39 },
-  { name: "Running shoe", kind: "Shoes", price: 68 },
-  { name: "Sneaker", kind: "Shoes", price: 54 },
-  { name: "Denim shirt", kind: "Shirts", price: 42 },
-  { name: "Leather bag", kind: "Bags", price: 89 },
-  { name: "Tote bag", kind: "Bags", price: 18 },
-  { name: "Check shirt", kind: "Shirts", price: 29 },
-  { name: "Trail shoe", kind: "Shoes", price: 76 },
+  { name: "Linen shirt", kind: "Shirts", price: 24, tone: 0 },
+  { name: "Canvas bag", kind: "Bags", price: 39, tone: 2 },
+  { name: "Running shoe", kind: "Shoes", price: 68, tone: 1 },
+  { name: "Sneaker", kind: "Shoes", price: 54, tone: 2 },
+  { name: "Denim shirt", kind: "Shirts", price: 42, tone: 1 },
+  { name: "Leather bag", kind: "Bags", price: 89, tone: 0 },
+  { name: "Tote bag", kind: "Bags", price: 18, tone: 1 },
+  { name: "Check shirt", kind: "Shirts", price: 29, tone: 2 },
+  { name: "Trail shoe", kind: "Shoes", price: 76, tone: 0 },
 ];
 
 type Choice = { kind: string; max: number };
@@ -52,7 +53,7 @@ export const FilterDemo = () => {
   const rest = count % columns; // the first product takes the places that would stay empty
 
   return (
-    <div ref={ref} className="flex h-full min-h-[31rem] flex-col gap-4 p-4 sm:p-6">
+    <div ref={ref} className="flex h-full min-h-[31rem] flex-col gap-4 p-3 sm:p-5">
       <div className="rounded-2xl bg-background p-3 sm:p-4">
         <div className="flex flex-wrap gap-1" role="group" aria-label="Filter the example products">
           {filters.map((name) => (
@@ -72,8 +73,8 @@ export const FilterDemo = () => {
             </button>
           ))}
         </div>
-        <label className="mt-3 flex items-center gap-4 px-1 text-sm font-semibold">
-          <span className="w-24 shrink-0">Up to ${max}</span>
+        <label className="mt-3 flex items-center gap-3 sm:gap-4 px-1 text-sm font-semibold">
+          <span className="w-[4.4rem] shrink-0 sm:w-20">Up to ${max}</span>
           <span className="relative flex h-6 flex-1 items-center">
             <span className="absolute inset-x-0 h-1.5 rounded-full bg-secondary" />
             <motion.span
@@ -110,8 +111,8 @@ export const FilterDemo = () => {
         aria-hidden="true"
       >
         <AnimatePresence mode="popLayout" initial={false}>
-          {visible.map(({ name, kind, price }, i) => {
-            const { icon: Icon, tone } = kinds[kind];
+          {visible.map(({ name, kind, price, tone }, i) => {
+            const Icon = kinds[kind];
             return (
               <motion.div
                 key={name}
@@ -121,7 +122,7 @@ export const FilterDemo = () => {
                 animate={{ scale: 1, rotate: 0 }}
                 exit={{ scale: 0, rotate: 10 }}
                 transition={{ ...spring, delay: i * 0.025 }}
-                className={`relative flex min-h-[6.5rem] flex-col justify-between overflow-hidden p-3 sm:p-4 ${tone}`}
+                className={`relative flex min-h-[6.5rem] flex-col justify-between overflow-hidden p-3 sm:p-4 ${tones[tone]}`}
               >
                 <motion.span layout="position" className="self-end">
                   <Icon className="h-9 w-9 sm:h-11 sm:w-11" strokeWidth={1.4} />

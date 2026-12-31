@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Download } from "lucide-react";
+import { ArrowUpRight, Clock3, Download, GraduationCap, KeyRound, MessagesSquare, Moon, ShoppingBag, Users, type LucideIcon } from "lucide-react";
 import { CourseDemo } from "@/components/demos/CourseDemo";
 import { DarkDemo } from "@/components/demos/DarkDemo";
 import { FilterDemo } from "@/components/demos/FilterDemo";
@@ -10,18 +10,22 @@ import { SwitcherDemo } from "@/components/demos/SwitcherDemo";
 import { WorkLogDemo } from "@/components/demos/WorkLogDemo";
 import { FlipHeading } from "@/components/motion/FlipHeading";
 import { PlanetSpot } from "@/components/PlanetSpot";
+import { Stage } from "@/components/Stage";
 import { Button } from "@/components/ui/button";
 import { morePlugins, plugins, profile, type Plugin } from "@/data";
 
-const projects: { plugin: Plugin; demo: ReactNode }[] = [
-  { plugin: plugins.keycard, demo: <KeycardDemo /> },
-  { plugin: plugins.filter, demo: <FilterDemo /> },
-  { plugin: plugins.mcp, demo: <McpDemo /> },
-  { plugin: plugins.switcher, demo: <SwitcherDemo /> },
-  { plugin: plugins.worklog, demo: <WorkLogDemo /> },
+const projects: { plugin: Plugin; demo: ReactNode; icon: LucideIcon }[] = [
+  { plugin: plugins.keycard, demo: <KeycardDemo />, icon: KeyRound },
+  { plugin: plugins.filter, demo: <FilterDemo />, icon: ShoppingBag },
+  { plugin: plugins.mcp, demo: <McpDemo />, icon: MessagesSquare },
+  { plugin: plugins.switcher, demo: <SwitcherDemo />, icon: Users },
+  { plugin: plugins.worklog, demo: <WorkLogDemo />, icon: Clock3 },
 ];
 
-const smallDemos = [<CourseDemo key="course" />, <DarkDemo key="dark" />];
+const smallDemos = [
+  { demo: <CourseDemo />, icon: GraduationCap },
+  { demo: <DarkDemo />, icon: Moon },
+];
 
 const Tech = ({ items }: { items: string[] }) => (
   <ul className="flex flex-wrap gap-1.5" aria-label="Built with">
@@ -42,7 +46,7 @@ const CodeLink = ({ plugin }: { plugin: Plugin }) => (
 );
 
 /** One plugin: a small working demo next to what it does. The sides swap on every second one. */
-const Project = ({ plugin, demo, flip }: { plugin: Plugin; demo: ReactNode; flip: boolean }) => (
+const Project = ({ plugin, demo, icon, flip }: { plugin: Plugin; demo: ReactNode; icon: LucideIcon; flip: boolean }) => (
   <motion.article
     className="glass grid grid-cols-1 overflow-hidden rounded-[1.75rem] lg:grid-cols-2"
     initial={{ rotateX: 14, scale: 0.94, opacity: 0, transformPerspective: 1500 }}
@@ -50,7 +54,11 @@ const Project = ({ plugin, demo, flip }: { plugin: Plugin; demo: ReactNode; flip
     viewport={{ once: true, amount: 0.15 }}
     transition={{ type: "spring", stiffness: 70, damping: 18 }}
   >
-    <div className={`overflow-hidden bg-stage/45 ${flip ? "lg:order-2" : ""}`}>{demo}</div>
+    <div className={flip ? "lg:order-2" : ""}>
+      <Stage tone={flip ? "gold" : "main"} icon={icon} turn={flip ? 20 : -20} slab={plugin !== plugins.keycard}>
+        {demo}
+      </Stage>
+    </div>
     <div className="flex flex-col items-start justify-center gap-5 p-6 sm:p-10 xl:p-12">
       <h3 className="display text-[clamp(1.7rem,2.7vw,2.5rem)]">{plugin.name}</h3>
       <p className="text-lg leading-relaxed text-muted-foreground">{plugin.text}</p>
@@ -93,15 +101,15 @@ export const Work = () => (
       </div>
 
       <div className="mt-12 space-y-8 lg:mt-16 lg:space-y-12">
-        {projects.map(({ plugin, demo }, i) => (
+        {projects.map(({ plugin, demo, icon }, i) => (
           <div key={plugin.name} className="relative">
-            {/* A planet behind the demo side, seen through the glass */}
+            {/* A planet behind the corner of the demo side, in the other colour than its room */}
             {i % 2 === 0 ? (
-              <PlanetSpot tone="main" moon drift={[14, 26]} className="absolute -left-28 bottom-10 hidden w-52 xl:block" />
+              <PlanetSpot tone="gold" moon drift={[14, 26]} className="absolute -left-28 bottom-10 hidden w-52 xl:block" />
             ) : (
-              <PlanetSpot tone="gold" moon drift={[14, 26]} className="absolute -right-28 -top-4 hidden w-48 xl:block" />
+              <PlanetSpot tone="main" moon drift={[14, 26]} className="absolute -right-28 -top-4 hidden w-48 xl:block" />
             )}
-            <Project plugin={plugin} demo={demo} flip={i % 2 === 1} />
+            <Project plugin={plugin} demo={demo} icon={icon} flip={i % 2 === 1} />
           </div>
         ))}
       </div>
@@ -109,7 +117,9 @@ export const Work = () => (
       <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-12 lg:grid-cols-2 lg:gap-12">
         {morePlugins.map((plugin, i) => (
           <article key={plugin.name} className="glass flex flex-col overflow-hidden rounded-[1.75rem]">
-            <div className="bg-stage/45">{smallDemos[i]}</div>
+            <Stage tone={i ? "gold" : "main"} icon={smallDemos[i].icon} turn={i ? 18 : -18} className="h-auto">
+              {smallDemos[i].demo}
+            </Stage>
             <div className="flex flex-1 flex-col items-start gap-4 p-6 sm:p-10">
               <h3 className="display-sm text-2xl">{plugin.name}</h3>
               <p className="flex-1 leading-relaxed text-muted-foreground">{plugin.text}</p>

@@ -39,7 +39,7 @@ export const McpDemo = () => {
   const phase = still ? PHASES : step % PHASES;
 
   return (
-    <div ref={ref} className="flex h-full min-h-[31rem] flex-col gap-3 p-4 [perspective:1000px] sm:p-6">
+    <div ref={ref} className="flex h-full min-h-[31rem] flex-col gap-3 p-3 sm:p-5">
       <p className="max-w-[88%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-3 font-medium text-primary-foreground sm:text-lg">
         <Typed key={talk.ask} text={talk.ask} />
       </p>
@@ -48,19 +48,23 @@ export const McpDemo = () => {
         <div className="flex items-center gap-3">
           <span className="text-sm font-semibold">AI app</span>
           <span className="relative h-0.5 flex-1 bg-input" aria-hidden="true">
-            <motion.span
-              className="absolute -top-[5px] h-3 w-6 rounded-[3px] bg-highlight"
-              animate={still ? {} : { left: ["0%", "calc(100% - 1.5rem)", "0%"] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-            />
+            <span className="absolute inset-y-0 left-0 right-6">
+              <motion.span
+                className="absolute -top-[5px] h-3 w-6 rounded-[3px] bg-highlight"
+                animate={still ? {} : { left: ["0%", "100%", "0%"] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              />
+            </span>
           </span>
           <span className="rounded-lg bg-highlight px-3 py-1.5 text-sm font-bold text-highlight-foreground">{talk.tool}</span>
           <span className="relative h-0.5 flex-1 bg-input" aria-hidden="true">
-            <motion.span
-              className="absolute -top-[5px] h-3 w-6 rounded-[3px] bg-primary"
-              animate={still ? {} : { left: ["0%", "calc(100% - 1.5rem)", "0%"] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
-            />
+            <span className="absolute inset-y-0 left-0 right-6">
+              <motion.span
+                className="absolute -top-[5px] h-3 w-6 rounded-[3px] bg-primary"
+                animate={still ? {} : { left: ["0%", "100%", "0%"] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: 0.6 }}
+              />
+            </span>
           </span>
           <span className="text-sm font-semibold">Shop</span>
         </div>
@@ -77,7 +81,7 @@ export const McpDemo = () => {
               className="absolute inset-x-4 flex items-center gap-4"
               initial={false}
               animate={{ opacity: phase >= 2 ? 0 : [0.45, 1, 0.45] }}
-              transition={phase >= 2 ? { duration: 0.2 } : { duration: 1.2, repeat: Infinity, delay: i * 0.15 }}
+              transition={phase >= 2 ? { duration: 0.2, delay: i * 0.14 } : { duration: 1.2, repeat: Infinity, delay: i * 0.15 }}
               aria-hidden="true"
             >
               <span className="h-3 w-10 rounded bg-secondary" />
@@ -87,7 +91,7 @@ export const McpDemo = () => {
             <motion.span
               className="relative flex w-full items-center gap-4"
               initial={false}
-              animate={phase >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
+              animate={phase >= 2 ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
               transition={{ ...spring, delay: phase >= 2 ? i * 0.14 : 0 }}
             >
               <span className="w-12 shrink-0 text-sm font-semibold text-brand">{first}</span>

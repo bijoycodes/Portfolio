@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Ban, Check } from "lucide-react";
+import { Solid } from "@/components/motion/Solid";
 import { useAutoplay } from "@/components/motion/useAutoplay";
 import { Wordmark } from "@/components/Wordmark";
 
 const apps = [
   { name: "Claude Code", face: "bg-highlight text-highlight-foreground", edge: "bg-[color-mix(in_oklab,var(--gold),black_30%)]" },
-  { name: "Cursor", face: "bg-foreground text-background", edge: "bg-[color-mix(in_oklab,var(--foreground),var(--background)_35%)]" },
-  { name: "ChatGPT", face: "bg-primary text-primary-foreground", edge: "bg-[color-mix(in_oklab,var(--main),black_35%)]" },
+  { name: "Cursor", face: "bg-[var(--paper)] text-[var(--ink)]", edge: "bg-[color-mix(in_oklab,var(--paper),black_35%)]" },
+  { name: "ChatGPT", face: "bg-[var(--ink)] text-[var(--paper)]", edge: "bg-[color-mix(in_oklab,var(--ink),white_30%)]" },
 ];
 
 // Example requests. The tool names are the real ones of the plugin.
@@ -44,14 +45,14 @@ export const KeycardDemo = () => {
   }, [step]);
 
   return (
-    <div ref={ref} className="flex h-full min-h-[31rem] flex-col">
+    <div ref={ref} className="preserve-3d flex min-h-[31rem] flex-col">
       <div
-        className="flex min-h-[17rem] flex-1 items-center justify-center overflow-hidden [perspective:1100px]"
+        className="flex min-h-[17rem] flex-1 items-center justify-center pb-8 [perspective:1100px]"
         onPointerEnter={() => (held.current = true)}
         onPointerLeave={() => (held.current = false)}
       >
         <motion.div
-          className="preserve-3d relative mt-1 h-32 w-52 sm:h-40 sm:w-64"
+          className="preserve-3d relative h-32 w-52 sm:h-44 sm:w-72"
           initial={{ rotateX: 62, rotateZ: -8, rotateY: 0 }}
           whileInView={{ rotateX: 24, rotateZ: -8, rotateY: -26 }}
           viewport={{ once: true, amount: 0.5 }}
@@ -70,15 +71,16 @@ export const KeycardDemo = () => {
                 onClick={() => setFront(i)}
               >
                 {/* Card thickness */}
-                {[-7, -3].map((z) => (
-                  <motion.div
-                    key={z}
-                    className={`absolute inset-0 rounded-2xl ${app.edge}`}
-                    style={{ z }}
-                    animate={{ filter: on[i] ? lit : dimmed }}
-                    transition={{ duration: 0.35 }}
-                  />
-                ))}
+                <Solid
+                  depth={14}
+                  gap={2}
+                  slice={
+                    <span
+                      className={`block h-full w-full rounded-2xl transition-[filter] duration-300 ${app.edge}`}
+                      style={{ filter: on[i] ? lit : dimmed }}
+                    />
+                  }
+                />
                 <motion.div
                   className={`absolute inset-0 flex flex-col justify-between rounded-2xl p-5 ${app.face}`}
                   animate={{ filter: on[i] ? lit : dimmed }}
@@ -117,7 +119,8 @@ export const KeycardDemo = () => {
         </motion.div>
       </div>
 
-      <div className="m-4 rounded-2xl bg-background p-4 sm:m-6 sm:mt-0 sm:p-5">
+      <div className="preserve-3d relative rounded-2xl bg-background p-4 sm:p-5">
+        <Solid depth={24} slice={<span className="slab-edge block h-full w-full rounded-2xl" />} />
         <p className="flex items-center gap-2.5 font-semibold">
           <motion.span
             className="h-2.5 w-2.5 rounded-full bg-highlight"
@@ -140,7 +143,7 @@ export const KeycardDemo = () => {
                 transition={{ type: "spring", stiffness: 220, damping: 24 }}
               >
                 <span
-                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${allowed ? apps[request.app].face : "bg-secondary text-muted-foreground"}`}
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ring-1 ring-foreground/25 ${allowed ? apps[request.app].face : "bg-secondary text-muted-foreground"}`}
                 >
                   {allowed ? <Check className="h-4 w-4" strokeWidth={3} /> : <Ban className="h-4 w-4" />}
                 </span>

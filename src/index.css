@@ -162,6 +162,24 @@
     backdrop-filter: blur(12px) saturate(1.35);
   }
 
+  /* Room of a preview: wall with light from above, then the floor. Solid, so the space does not shine through. */
+  .room {
+    --tone: var(--main);
+    background:
+      linear-gradient(to bottom, rgb(0 0 0 / 0.3), transparent 30%) 0 100% / 100% 24% no-repeat,
+      linear-gradient(color-mix(in oklab, var(--tone), black 16%) 0 0) 0 100% / 100% 24% no-repeat,
+      radial-gradient(90% 75% at 50% 0%, color-mix(in oklab, var(--tone), white 24%), transparent) no-repeat,
+      var(--tone);
+  }
+  .room[data-tone="gold"] {
+    --tone: var(--gold);
+  }
+
+  /* Side of a 3D screen, lit from above */
+  .slab-edge {
+    background: linear-gradient(color-mix(in oklab, var(--ink), white 62%), color-mix(in oklab, var(--ink), white 24%));
+  }
+
   .chip {
     @apply rounded-md bg-secondary/70 px-2.5 py-1 text-sm text-muted-foreground;
   }

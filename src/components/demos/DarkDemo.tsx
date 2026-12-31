@@ -21,7 +21,7 @@ export const DarkDemo = () => {
   const dark = step === 1;
 
   return (
-    <div ref={ref} className="h-64 p-4 sm:p-6">
+    <div ref={ref} className="h-64 p-3 sm:p-5">
       <div className="relative h-full overflow-hidden rounded-2xl">
         <div className="absolute inset-0" aria-hidden="true">
           <Page dark={false} />

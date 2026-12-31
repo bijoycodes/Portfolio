@@ -49,8 +49,8 @@ Every push to `main` is deployed by Vercel.
 | Space | `three/SpaceCanvas.tsx`, `three/space.ts` | Stars, clouds and planets behind the whole page |
 | Hero | `Hero.tsx`, `three/HeroCanvas.tsx`, `three/scene.ts` | The name in real-time 3D, with a ring of small bars in orbit |
 | Moving band | `Band.tsx` | Service names on a band that speeds up and leans with the scroll |
-| Work | `Work.tsx`, `demos/` | Plugins from GitHub: seven with a working demo that fills its panel |
-| Apps | `Apps.tsx` | Mobile apps with React Native: one example app on an iPhone and an Android phone at the same time |
+| Work | `Work.tsx`, `demos/` | Plugins from GitHub: seven with a working demo. Each one stands in its own coloured room as a thick 3D screen that turns to the mouse (`Stage.tsx`) |
+| Apps | `Apps.tsx` | Mobile apps with React Native: one example app on two thick 3D phones, an iPhone and an Android, at the same time. The chosen product comes out of the screen |
 | Services | `Services.tsx` | What I do, and four project steps on a line that fills on scroll |
 | About | `About.tsx` | Photo with depth, text that lights up word by word |
 | Experience | `Experience.tsx` | Timeline with a stop for every role: date and skills on one side, the work on the other. The gold bar travels down the line on scroll. Keep the jobs the same as in the published CV |
@@ -93,7 +93,7 @@ Add the class `glass` to a panel. It is clear glass with a slight blur and a bri
 
 ### Shared animation parts
 
-`src/components/motion/` has `FlipHeading` (letters swing up in 3D), `WordReveal`, `Typed` (writes text letter by letter), `Magnetic` (buttons lean towards the mouse), `Tilt`, `CountUp` and `useAutoplay` (runs a demo only while it is on screen, and stops when the visitor takes over).
+`src/components/motion/` has `FlipHeading` (letters swing up in 3D), `WordReveal`, `Typed` (writes text letter by letter), `Magnetic` (buttons lean towards the mouse), `Tilt`, `Solid` (gives a shape real thickness), `CountUp` and `useAutoplay` (runs a demo only while it is on screen, and stops when the visitor takes over).
 
 If the visitor's system asks for reduced motion, the opening and the custom cursor are off, the 3D name and the space background are still pictures and elements do not slide or turn.
 

@@ -39,7 +39,7 @@ export const SwitcherDemo = () => {
   const { icon: Face } = user;
 
   return (
-    <div ref={ref} className="flex h-full min-h-[31rem] flex-col gap-4 p-4 sm:p-6">
+    <div ref={ref} className="flex h-full min-h-[31rem] flex-col gap-4 p-3 sm:p-5">
       <div className="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Switch to an example user">
         {users.map(({ role, icon: Icon, face }, i) => (
           <button
@@ -47,7 +47,7 @@ export const SwitcherDemo = () => {
             type="button"
             aria-pressed={i === step}
             onClick={() => pick(i)}
-            className="relative flex flex-col items-center gap-2 rounded-2xl bg-background px-2 py-4 text-sm font-semibold transition-transform active:scale-[0.97]"
+            className="relative flex flex-col items-center gap-2 rounded-2xl bg-background px-1 py-4 text-[0.8rem] font-semibold sm:text-sm transition-transform active:scale-[0.97]"
           >
             {i === step && (
               <motion.span
@@ -72,7 +72,7 @@ export const SwitcherDemo = () => {
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={user.role}
-            className="backface-hidden flex h-full min-h-[19rem] flex-col overflow-hidden rounded-2xl bg-background"
+            className="backface-hidden flex h-full min-h-[21rem] flex-col overflow-hidden rounded-2xl bg-background"
             initial={{ rotateY: -110, opacity: 0 }}
             animate={{ rotateY: 0, opacity: 1 }}
             exit={{ rotateY: 110, opacity: 0 }}
@@ -93,11 +93,11 @@ export const SwitcherDemo = () => {
               )}
             </div>
             <div className="flex flex-1">
-              <ul className="w-[34%] space-y-1 border-r border-border p-3" aria-hidden="true">
+              <ul className="w-[36%] space-y-1 border-r border-border p-1.5 sm:p-3" aria-hidden="true">
                 {user.menu.map((item, i) => (
                   <motion.li
                     key={item}
-                    className={`truncate rounded-md px-2.5 py-1.5 text-sm ${item === user.title ? "bg-secondary font-semibold" : "text-muted-foreground"}`}
+                    className={`truncate rounded-md px-2 py-1.5 text-[0.8rem] sm:px-2.5 sm:text-sm ${item === user.title ? "bg-secondary font-semibold" : "text-muted-foreground"}`}
                     initial={{ opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.2 + i * 0.05 }}
@@ -106,7 +106,7 @@ export const SwitcherDemo = () => {
                   </motion.li>
                 ))}
               </ul>
-              <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5" aria-hidden="true">
+              <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-5" aria-hidden="true">
                 <p className="display-sm text-xl">{user.title}</p>
                 {user.bars && (
                   <div className="mt-4 flex flex-1 items-end gap-2">

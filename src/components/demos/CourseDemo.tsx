@@ -14,7 +14,7 @@ export const CourseDemo = () => {
   const sent = (i: number) => still || step > i;
 
   return (
-    <div ref={ref} className="grid h-64 grid-cols-2 gap-3 p-4 sm:gap-5 sm:p-6" aria-hidden="true">
+    <div ref={ref} className="grid h-64 grid-cols-2 gap-3 p-3 sm:gap-4 sm:p-5" aria-hidden="true">
       <div className="flex flex-col gap-2.5 rounded-2xl bg-background p-3 sm:p-4">
         <p className="text-sm font-semibold">Course builder</p>
         {fields.map(({ label }, i) => (

@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, Footprints, Plus, Shirt, ShoppingBag } from "lucide-react";
 import { FlipHeading } from "@/components/motion/FlipHeading";
+import { Solid } from "@/components/motion/Solid";
 import { useAutoplay } from "@/components/motion/useAutoplay";
+import { Room } from "@/components/Stage";
 import { appPoints } from "@/data";
 
 const items = [
@@ -15,8 +17,7 @@ const slide = { type: "spring", stiffness: 170, damping: 24 } as const;
 const Screen = ({ step }: { step: number }) => {
   const item = items[Math.floor(step / 4) % items.length];
   const phase = step % 4; // 0 list, 1 press, 2 product, 3 in the cart
-  const Icon = item.icon;
-
+  
   return (
     <div className="relative h-full overflow-hidden bg-background text-[6cqw]">
       <motion.div
@@ -56,14 +57,6 @@ const Screen = ({ step }: { step: number }) => {
           >
             <div className={`relative grid flex-1 place-items-center ${item.tone}`}>
               <ChevronLeft className="absolute left-[4cqw] top-[16cqw] h-[10cqw] w-[10cqw]" />
-              <motion.span
-                className="h-[45cqw] w-[45cqw]"
-                initial={{ rotate: -30, scale: 0.4 }}
-                animate={{ rotate: 0, scale: 1 }}
-                transition={{ type: "spring", stiffness: 120, damping: 11, delay: 0.1 }}
-              >
-                <Icon className="h-full w-full" strokeWidth={1.1} />
-              </motion.span>
             </div>
             <div className="p-[6cqw] pb-[11cqw]">
               <p className="display-sm text-[9cqw] leading-tight">{item.name}</p>
@@ -86,33 +79,60 @@ const Screen = ({ step }: { step: number }) => {
   );
 };
 
+/** The product as a thick 3D shape that comes out of the screen and turns */
+const Product = ({ step, side }: { step: number; side: 1 | -1 }) => {
+  const { name, icon: Icon, tone } = items[Math.floor(step / 4) % items.length];
+  return (
+    <AnimatePresence>
+      {step % 4 > 1 && (
+        <motion.div
+          key={name}
+          className={`preserve-3d pointer-events-none absolute left-[22%] top-[22%] aspect-square w-[56%] !bg-transparent ${tone}`}
+          // Moved sideways against the angle of the phone, so it stays in the middle of the screen
+          initial={{ z: 0, x: 0, scale: 0.3, rotateY: -160 }}
+          animate={{ z: 50, x: side * -22, scale: 1, rotateY: (step % 4 === 3 ? 24 : -24) - side * 24 }}
+          exit={{ z: 0, x: 0, scale: 0 }}
+          transition={{ type: "spring", stiffness: 60, damping: 12 }}
+        >
+          <Solid depth={14} gap={1} slice={<Icon className="h-full w-full brightness-75" strokeWidth={2} />} />
+          <Icon className="relative h-full w-full" strokeWidth={2} />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
 const Phone = ({ system, step, side }: { system: "iPhone" | "Android"; step: number; side: 1 | -1 }) => (
-  <div className="w-[46%] max-w-[15.5rem] [perspective:1200px]">
+  <div className="w-[42%] max-w-[14rem] [perspective:1200px]">
     <motion.div
       className="preserve-3d"
       initial={{ rotateY: side * 75, rotateX: 20, y: 80 }}
-      whileInView={{ rotateY: side * 15, rotateX: 5, y: 0 }}
+      whileInView={{ rotateY: side * 24, rotateX: 6, y: 0 }}
       viewport={{ once: true, amount: 0.3 }}
       transition={{ type: "spring", stiffness: 45, damping: 13 }}
     >
       <motion.div
         animate={{ y: [0, side * 10, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className={`relative aspect-[1/2.06] border-[5px] border-foreground bg-foreground shadow-[0_40px_60px_-30px_var(--glass-shadow)] [container-type:inline-size] ${
+        className={`preserve-3d relative aspect-[1/2.06] border-[5px] border-[var(--ink)] bg-[var(--ink)] [container-type:inline-size] ${
           system === "iPhone" ? "rounded-[13%/6.5%]" : "rounded-[8%/4%]"
         }`}
       >
-        <div className={`h-full overflow-hidden ${system === "iPhone" ? "rounded-[11%/5.4%]" : "rounded-[6%/3%]"}`}>
+        <span className="preserve-3d absolute -inset-[5px] rounded-[inherit]" aria-hidden="true">
+          <Solid depth={24} gap={2} slice={<span className="slab-edge block h-full w-full rounded-[inherit]" />} />
+        </span>
+        <div className={`relative h-full overflow-hidden ${system === "iPhone" ? "rounded-[11%/5.4%]" : "rounded-[6%/3%]"}`}>
           <Screen step={step} />
         </div>
         <span
-          className={`absolute left-1/2 top-[4.5cqw] -translate-x-1/2 rounded-full bg-foreground ${
+          className={`absolute left-1/2 top-[4.5cqw] -translate-x-1/2 rounded-full bg-[var(--ink)] ${
             system === "iPhone" ? "h-[8cqw] w-[30cqw]" : "h-[7cqw] w-[7cqw]"
           }`}
         />
+        <Product step={step} side={side} />
       </motion.div>
     </motion.div>
-    <p className="mt-6 text-center font-semibold">{system}</p>
+    <p className="mt-7 text-center font-semibold text-highlight-foreground">{system}</p>
   </div>
 );
 
@@ -140,17 +160,18 @@ export const Apps = () => {
             ))}
           </ul>
         </div>
-        <div>
+        <Room tone="gold" className="rounded-[1.75rem] px-4 pb-8 pt-12 sm:pt-16">
+          <span className="absolute inset-x-[12%] bottom-16 -z-10 h-10 rounded-[50%] bg-black/45 blur-xl" aria-hidden="true" />
           <div
             ref={ref}
             role="img"
             aria-label="Example: the same shop app running on an iPhone and on an Android phone at the same time"
-            className="flex justify-center gap-[6%]"
+            className="flex justify-center gap-[9%]"
           >
             <Phone system="iPhone" step={step} side={1} />
             <Phone system="Android" step={step} side={-1} />
           </div>
-        </div>
+        </Room>
       </div>
     </section>
   );
