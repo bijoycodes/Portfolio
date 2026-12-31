@@ -122,6 +122,7 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     uNight: { value: 0.1 }, // how much colour is left on the dark side
     uStrength: { value: 1 },
     uHaze: { value: 1 },
+    uWarm: { value: 0.55 }, // how gold the warm clouds are
   };
   const material = (vertexShader: string, fragmentShader: string, extra = {}) =>
     new ShaderMaterial({ vertexShader, fragmentShader, uniforms: { ...shared, ...extra }, transparent: true, depthWrite: false });
@@ -132,14 +133,14 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     material(
       `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }`,
       `${noise}
-       uniform float uTime, uAspect, uScroll, uHaze; uniform vec2 uPointer; uniform vec3 uMain, uGold;
+       uniform float uTime, uAspect, uScroll, uHaze, uWarm; uniform vec2 uPointer; uniform vec3 uMain, uGold;
        varying vec2 vUv;
        void main() {
          vec2 p = vec2(vUv.x * uAspect, vUv.y) * 1.5 + uPointer * -0.05 + vec2(uTime * 0.006, uScroll * -0.35);
          float bend = fbm(p + 3.0);
          float cloud = smoothstep(0.42, 0.95, fbm(p + bend * 1.6));
-         float warm = smoothstep(0.55, 0.85, fbm(p * 0.8 + 20.0 - bend));
-         gl_FragColor = vec4(mix(uMain, uGold, warm * 0.55), cloud * uHaze);
+         float warm = smoothstep(0.95 - uWarm * 0.727, 0.85, fbm(p * 0.8 + 20.0 - bend));
+         gl_FragColor = vec4(mix(uMain, uGold, warm * uWarm), cloud * uHaze);
          #include <colorspace_fragment>
        }`,
     ),
@@ -230,9 +231,8 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
   const targets = { uStar: new Color(), uMain: new Color(), uGold: new Color(), uShade: new Color(), uRose: new Color(), uDusk: new Color(), uPale: new Color(), uInk: new Color() };
   let brightness = 1;
   const setTargets = ({ main, gold, ink, paper, dark }: SpaceColours) => {
-    // On white, dark stars look like dirt. There they are a light tint of the main colour.
+    // Dark stars look like dirt on a light sky. There they have the bright main colour.
     targets.uStar.set(dark ? paper : main);
-    if (!dark) targets.uStar.lerp(new Color("#ffffff"), 0.35);
     targets.uMain.set(main);
     targets.uGold.set(gold);
     targets.uPale.set(paper);
@@ -249,9 +249,10 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
       targets.uShade.set(ink).lerp(targets.uMain, 0.35);
     }
     shared.uNight.value = dark ? 0.06 : 0.22; // on white the dark side keeps more colour, so it is not a hole
-    shared.uGlow.value = dark ? 1 : 0.4;
-    brightness = dark ? 1 : 0.65;
-    shared.uHaze.value = dark ? 0.24 : 0.05;
+    shared.uGlow.value = dark ? 1 : 0.7;
+    brightness = dark ? 1 : 0.85;
+    shared.uHaze.value = dark ? 0.24 : 0.27;
+    shared.uWarm.value = dark ? 0.55 : 0.95;
   };
   setTargets(colours);
   (Object.keys(targets) as (keyof typeof targets)[]).forEach((name) => shared[name].value.copy(targets[name]));

@@ -15,33 +15,34 @@
     --on-main: #ffffff;
     --logo-dark: #e5273d;
 
-    --logo: var(--main);
+    --logo: var(--logo-light, var(--main));
     --tint: color-mix(in oklab, var(--main), var(--ink) 25%); /* colours the greys of white mode, so they stay clean */
-    --glass: rgb(255 255 255 / 0.62);
-    --glass-strong: rgb(255 255 255 / 0.94);
-    --glass-edge: color-mix(in oklab, var(--main), transparent 76%);
-    --glass-line: color-mix(in oklab, var(--tint), transparent 84%);
-    --glass-light: rgb(255 255 255 / 0.85);
-    --glass-shadow: color-mix(in oklab, var(--ink), transparent 76%);
+    --glass: rgb(255 255 255 / 0.56);
+    --glass-strong: rgb(255 255 255 / 0.8);
+    --glass-edge: #ffffff;
+    --glass-line: color-mix(in oklab, var(--tint), transparent 80%);
+    --glass-light: rgb(255 255 255 / 0.7);
+    --glass-shadow: color-mix(in oklab, var(--tint), transparent 55%);
 
-    --background: #ffffff;
+    --background: color-mix(in oklab, var(--paper), var(--main) 6%); /* a sky in a light tint of the theme */
+    --field: rgb(255 255 255 / 0.85);
     --foreground: var(--ink);
     --card: #ffffff;
-    --horizon-line: color-mix(in oklab, var(--main), transparent 45%);
-    --horizon-glow: color-mix(in oklab, var(--main), transparent 76%);
-    --stage: color-mix(in oklab, white, var(--tint) 14%);
-    --room: color-mix(in oklab, var(--tint), transparent 95%);
-    --room-light: rgb(255 255 255 / 0.6);
-    --slab: color-mix(in oklab, white, var(--tint) 7%);
+    --horizon-line: color-mix(in oklab, var(--main), transparent 15%);
+    --horizon-glow: color-mix(in oklab, var(--main), transparent 58%);
+    --stage: color-mix(in oklab, white, var(--tint) 22%);
+    --room: color-mix(in oklab, var(--main), transparent 93%);
+    --room-light: rgb(255 255 255 / 0.4);
+    --slab: color-mix(in oklab, white, var(--tint) 4%);
     --slab-line: rgb(255 255 255 / 0.9);
     --slab-side-top: color-mix(in oklab, var(--main), var(--ink) 45%);
     --slab-side: color-mix(in oklab, var(--main), var(--ink) 80%);
     --device: var(--ink);
-    --secondary: color-mix(in oklab, white, var(--tint) 7%);
-    --muted-foreground: color-mix(in oklab, var(--ink), white 30%);
-    --border: color-mix(in oklab, white, var(--tint) 17%);
-    --input: color-mix(in oklab, white, var(--tint) 32%);
-    --brand: color-mix(in oklab, var(--main), var(--ink) 16%);
+    --secondary: color-mix(in oklab, white, var(--tint) 13%);
+    --muted-foreground: color-mix(in oklab, var(--ink), white 22%);
+    --border: color-mix(in oklab, white, var(--tint) 27%);
+    --input: color-mix(in oklab, white, var(--tint) 45%);
+    --brand: color-mix(in oklab, var(--main), var(--ink) 34%);
 
     --primary: color-mix(in oklab, var(--main), black 4%);
     --primary-foreground: var(--on-main);
@@ -72,6 +73,7 @@
     --glass-light: rgb(255 255 255 / 0.11);
     --glass-shadow: rgb(0 0 0 / 0.5);
     --background: color-mix(in oklab, var(--ink), black 38%);
+    --field: var(--background);
     --foreground: var(--paper);
     --card: color-mix(in oklab, var(--ink), white 4%);
     --horizon-line: color-mix(in oklab, var(--main), white 30%);

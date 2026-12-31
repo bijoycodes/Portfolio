@@ -20,7 +20,7 @@ const channels = [
   { icon: Phone, label: "Phone", value: profile.phone, href: `tel:${profile.phone}`, tone: "bg-foreground text-background" },
 ];
 
-const field = "border-input bg-background text-base focus-visible:ring-highlight md:text-base";
+const field = "border-input bg-[var(--field)] text-base focus-visible:ring-highlight md:text-base";
 
 const ContactForm = () => {
   const { toast } = useToast();

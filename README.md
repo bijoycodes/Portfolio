@@ -73,7 +73,7 @@ The page `/cv` and the file `public/Saif-Uddin-Bijoy-CV.pdf` come from the same 
 
 The floating buttons in the bottom right corner switch between light and dark mode and between colour themes. On large screens they sit in the page margin. On tablets they leave while the visitor reads down. On phones they are in the header. The first visit follows the visitor's system setting, in red and gold. The choice is saved in the browser.
 
-Each theme is four colours in `src/theme/palettes.ts`: `main`, `gold` (the bar), `ink` and `paper`. `src/index.css` mixes every other colour from them. White mode has its own mix: pure white with a light tint of `main` instead of grey, soft tinted stars, and planets in colours close to `main`. The globe is dark in both modes, so the name stands out on it. Add a theme to that file and it appears in the switcher.
+Each theme is four colours in `src/theme/palettes.ts`: `main`, `gold` (the bar), `ink` and `paper`. `src/index.css` mixes every other colour from them. White mode has its own mix, like a sky at dawn: the page is `paper` with a little `main`, with clouds and stars in `main` and `gold` behind it, white glass panels on top, and planets in colours close to `main`. The strength of the clouds is `uHaze` and `uWarm` in `src/components/three/space.ts`. The globe is dark in both modes, so the name stands out on it. Add a theme to that file and it appears in the switcher.
 
 A small script in `index.html` applies the saved theme before the page is drawn, so it never flashes in the wrong colours.
 

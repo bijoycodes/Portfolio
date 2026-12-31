@@ -28,17 +28,25 @@ const luminance = (hex: string) => {
 /** White text on the main colour where it is readable, dark text where it is not */
 const onMain = ({ main, ink }: Palette) => (1.05 / (luminance(main) + 0.05) >= 4.4 ? "#FFFFFF" : ink);
 
+const mix = (from: string, to: string, share: number) =>
+  "#" +
+  [1, 3, 5]
+    .map((i) => [from, to].map((hex) => parseInt(hex.slice(i, i + 2), 16)))
+    .map(([a, b]) => Math.round(a + (b - a) * share).toString(16).padStart(2, "0"))
+    .join("");
+
 /** The main colour for the logo on a dark page, made lighter only as far as needed to stand out */
 const onDark = ({ main, ink }: Palette) => {
-  const mix = (share: number) =>
-    "#" +
-    [1, 3, 5]
-      .map((i) => parseInt(main.slice(i, i + 2), 16))
-      .map((v) => Math.round(v + (255 - v) * share).toString(16).padStart(2, "0"))
-      .join("");
   let share = 0;
-  while (share < 0.7 && (luminance(mix(share)) + 0.05) / (luminance(ink) + 0.05) < 3.6) share += 0.04;
-  return mix(share);
+  while (share < 0.7 && (luminance(mix(main, "#ffffff", share)) + 0.05) / (luminance(ink) + 0.05) < 3.6) share += 0.04;
+  return mix(main, "#ffffff", share);
+};
+
+/** The same for white mode: made darker only as far as needed */
+const onLight = ({ main, ink, paper }: Palette) => {
+  let share = 0;
+  while (share < 0.7 && (luminance(paper) + 0.05) / (luminance(mix(main, ink, share)) + 0.05) < 3.3) share += 0.04;
+  return mix(main, ink, share);
 };
 
 /** The browser tab icon: the i and the j under their bar, in the colours of the theme */
@@ -56,6 +64,7 @@ export const applyTheme = (palette: Palette, mode: Mode) => {
     "--paper": palette.paper,
     "--on-main": onMain(palette),
     "--logo-dark": onDark(palette),
+    "--logo-light": onLight(palette),
   };
   const root = document.documentElement;
   Object.entries(vars).forEach(([name, value]) => root.style.setProperty(name, value));
