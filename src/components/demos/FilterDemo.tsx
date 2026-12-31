@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Footprints, Shirt, ShoppingBag, type LucideIcon } from "lucide-react";
+import { Marker } from "@/components/motion/Marker";
 import { useAutoplay } from "@/components/motion/useAutoplay";
 
 const kinds: Record<string, LucideIcon> = { Shirts: Shirt, Shoes: Footprints, Bags: ShoppingBag };
@@ -35,6 +36,22 @@ const scenes: Choice[] = [
   { kind: "Bags", max: TOP },
 ];
 
+/** Exact place of every tile on the shelf, in percent. The first one takes the places that would stay empty. */
+const placeTiles = (count: number) => {
+  const columns = count < 3 ? Math.max(count, 1) : count < 5 ? 2 : 3;
+  const extra = (columns - (count % columns)) % columns;
+  const rows = Math.ceil(count / columns);
+  return Array.from({ length: count }, (_, i) => {
+    const slot = i ? i + extra : 0;
+    return {
+      left: `${((slot % columns) / columns) * 100}%`,
+      top: `${(Math.floor(slot / columns) / rows) * 100}%`,
+      width: `${((i ? 1 : 1 + extra) / columns) * 100}%`,
+      height: `${100 / rows}%`,
+    };
+  });
+};
+
 const spring = { type: "spring", stiffness: 260, damping: 28 } as const;
 
 /** A small shop. The products left after filtering grow to fill the whole shelf, without a page reload. */
@@ -47,15 +64,24 @@ export const FilterDemo = () => {
     pick(step); // stops the automatic show
   };
 
-  const visible = products.filter(({ kind, price }) => (active === "All" || kind === active) && price <= max);
+  // The shelf waits until the slider pauses, so tiles don't start and stop while it is dragged
+  const [shelfMax, setShelfMax] = useState(max);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShelfMax(max), 140);
+    return () => window.clearTimeout(timer);
+  }, [max]);
+
+  const inFilter = (limit: number) => products.filter(({ kind, price }) => (active === "All" || kind === active) && price <= limit);
+  const visible = inFilter(shelfMax);
+  const found = inFilter(max).length;
   const count = visible.length;
-  const columns = count < 3 ? Math.max(count, 1) : count < 5 ? 2 : 3;
-  const rest = count % columns; // the first product takes the places that would stay empty
+  const places = placeTiles(count);
 
   return (
     <div ref={ref} className="flex h-full min-h-[31rem] flex-col gap-4 p-3 sm:p-5">
       <div className="rounded-2xl bg-background p-3 sm:p-4">
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Filter the example products">
+        <div className="relative flex flex-wrap gap-1" role="group" aria-label="Filter the example products">
+          <Marker index={filters.indexOf(active)} className="rounded-lg bg-foreground" />
           {filters.map((name) => (
             <button
               key={name}
@@ -66,10 +92,7 @@ export const FilterDemo = () => {
                 name === active ? "text-background" : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {name === active && (
-                <motion.span layoutId="filter-active" className="absolute inset-0 rounded-lg bg-foreground" transition={spring} />
-              )}
-              <span className="relative">{name}</span>
+              {name}
             </button>
           ))}
         </div>
@@ -100,42 +123,40 @@ export const FilterDemo = () => {
             />
           </span>
           <span className="w-20 shrink-0 text-right text-muted-foreground">
-            {count} {count === 1 ? "product" : "products"}
+            {found} {found === 1 ? "product" : "products"}
           </span>
         </label>
       </div>
 
-      <div
-        className="relative grid min-h-0 flex-1 auto-rows-fr gap-3"
-        style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
-        aria-hidden="true"
-      >
-        <AnimatePresence mode="popLayout" initial={false}>
+      {/* Half of the gap is around every tile, so the shelf is that much wider */}
+      <div className="relative -m-1.5 min-h-[20rem] flex-1" data-shelf aria-hidden="true">
+        <AnimatePresence initial={false}>
           {visible.map(({ name, kind, price, tone }, i) => {
             const Icon = kinds[kind];
             return (
+              // A tile never travels over others: it turns over in its place, like on a departures board.
+              // The key holds the place too, so a product that keeps its place stays still.
               <motion.div
-                key={name}
-                layout
-                style={{ gridColumn: i === 0 && rest ? `span ${columns - rest + 1}` : undefined, borderRadius: 16 }}
-                initial={{ scale: 0, rotate: -10 }}
-                animate={{ scale: 1, rotate: 0 }}
-                exit={{ scale: 0, rotate: 10 }}
-                transition={{ ...spring, delay: i * 0.025 }}
-                className={`relative flex min-h-[6.5rem] flex-col justify-between overflow-hidden p-3 sm:p-4 ${tones[tone]}`}
+                key={name + Object.values(places[i]).join()}
+                className="absolute p-1.5"
+                style={{ ...places[i], transformPerspective: 1800 }}
+                initial={{ rotateX: -90 }}
+                animate={{ rotateX: 0 }}
+                exit={{ rotateX: 90, transition: { duration: 0.13, ease: "easeIn" } }}
+                transition={{ duration: 0.4, delay: 0.13 + i * 0.015, ease: [0.2, 0.8, 0.3, 1] }}
               >
-                <motion.span layout="position" className="self-end">
-                  <Icon className="h-9 w-9 sm:h-11 sm:w-11" strokeWidth={1.4} />
-                </motion.span>
-                <motion.span layout="position" className="leading-tight">
-                  <span className="block truncate text-sm font-semibold">{name}</span>
-                  <span className="block text-sm opacity-80">${price}</span>
-                </motion.span>
+                <div className={`flex h-full flex-col justify-between overflow-hidden rounded-2xl p-2.5 sm:p-4 ${tones[tone]}`}>
+                  <Icon className="h-7 w-7 shrink-0 self-end sm:h-10 sm:w-10" strokeWidth={1.5} />
+                  <span className="leading-tight">
+                    <span className="block text-xs font-semibold sm:text-sm">{name}</span>
+                    <span className="mt-0.5 block text-xs opacity-80 sm:text-sm">${price}</span>
+                  </span>
+                </div>
               </motion.div>
             );
           })}
         </AnimatePresence>
-        {!count && <p className="self-center text-center font-semibold">No products under ${max}</p>}
+        {!count && <p className="grid h-full place-items-center font-semibold">No products under ${shelfMax}</p>}
       </div>
     </div>
   );

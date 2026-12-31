@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { CountUp } from "@/components/motion/CountUp";
+import { Marker } from "@/components/motion/Marker";
 import { useAutoplay } from "@/components/motion/useAutoplay";
 
 // Example hours of three people, for four weeks of seven days
@@ -38,7 +39,8 @@ export const WorkLogDemo = () => {
 
   return (
     <div ref={ref} className="flex h-full min-h-[31rem] flex-col p-3 sm:p-5">
-      <div className="flex gap-1 rounded-2xl bg-background p-2" role="group" aria-label="Choose an example person">
+      <div className="relative flex gap-1 rounded-2xl bg-background p-2" role="group" aria-label="Choose an example person">
+        <Marker index={step} className="rounded-lg bg-foreground" />
         {people.map((person, i) => (
           <button
             key={person.name}
@@ -47,14 +49,7 @@ export const WorkLogDemo = () => {
             onClick={() => pick(i)}
             className={`relative flex-1 rounded-lg px-2 py-2.5 text-sm font-semibold transition-colors ${i === step ? "text-background" : "text-muted-foreground hover:text-foreground"}`}
           >
-            {i === step && (
-              <motion.span
-                layoutId="log-person"
-                className="absolute inset-0 rounded-lg bg-foreground"
-                transition={{ type: "spring", stiffness: 380, damping: 32 }}
-              />
-            )}
-            <span className="relative">{person.name}</span>
+            {person.name}
           </button>
         ))}
       </div>

@@ -93,7 +93,7 @@ Add the class `glass` to a panel. It is clear glass with a slight blur and a bri
 
 ### Shared animation parts
 
-`src/components/motion/` has `FlipHeading` (letters swing up in 3D), `WordReveal`, `Typed` (writes text letter by letter), `Magnetic` (buttons lean towards the mouse), `Tilt`, `Solid` (gives a shape real thickness), `CountUp` and `useAutoplay` (runs a demo only while it is on screen, and stops when the visitor takes over).
+`src/components/motion/` has `FlipHeading` (letters swing up in 3D), `WordReveal`, `Typed` (writes text letter by letter), `Magnetic` (buttons lean towards the mouse), `Tilt`, `Solid` (gives a shape real thickness), `Marker` (slides to the chosen button; use it instead of Framer Motion's `layout`, which measures wrong on the tilted 3D screens), `CountUp` and `useAutoplay` (runs a demo only while it is on screen, and stops when the visitor takes over).
 
 If the visitor's system asks for reduced motion, the opening and the custom cursor are off, the 3D name and the space background are still pictures and elements do not slide or turn.
 

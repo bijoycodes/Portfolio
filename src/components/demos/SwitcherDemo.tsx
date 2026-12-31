@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeftRight, ShieldCheck, Store, UserRound, type LucideIcon } from "lucide-react";
+import { Marker } from "@/components/motion/Marker";
 import { useAutoplay } from "@/components/motion/useAutoplay";
 
 type User = { role: string; icon: LucideIcon; face: string; title: string; menu: string[]; bars?: number[]; rows?: [string, string][] };
@@ -40,7 +41,7 @@ export const SwitcherDemo = () => {
 
   return (
     <div ref={ref} className="flex h-full min-h-[31rem] flex-col gap-4 p-3 sm:p-5">
-      <div className="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Switch to an example user">
+      <div className="relative grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-label="Switch to an example user">
         {users.map(({ role, icon: Icon, face }, i) => (
           <button
             key={role}
@@ -49,13 +50,6 @@ export const SwitcherDemo = () => {
             onClick={() => pick(i)}
             className="relative flex flex-col items-center gap-2 rounded-2xl bg-background px-1 py-4 text-[0.8rem] font-semibold sm:text-sm transition-transform active:scale-[0.97]"
           >
-            {i === step && (
-              <motion.span
-                layoutId="switched-user"
-                className="absolute inset-0 rounded-2xl border-[3px] border-highlight"
-                transition={{ type: "spring", stiffness: 300, damping: 26 }}
-              />
-            )}
             <motion.span
               className={`grid h-11 w-11 place-items-center rounded-xl ${face}`}
               animate={{ rotateY: i === step ? 360 : 0 }}
@@ -66,6 +60,7 @@ export const SwitcherDemo = () => {
             {role}
           </button>
         ))}
+        <Marker index={step} className="rounded-2xl border-[3px] border-highlight" />
       </div>
 
       <div className="relative flex-1 [perspective:1300px]">

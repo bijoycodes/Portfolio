@@ -22,6 +22,7 @@ const requests = [
 ];
 type Entry = { id: number; request: (typeof requests)[number]; allowed: boolean };
 
+const ROW = 56; // height of a log row in px
 const lit = "saturate(1) brightness(1)";
 const dimmed = "saturate(0.15) brightness(0.55)";
 
@@ -99,11 +100,12 @@ export const KeycardDemo = () => {
                         setFront(i);
                         setOn((all) => all.map((key, k) => (k === i ? !key : key)));
                       }}
-                      className={`flex h-7 w-12 rounded-full bg-black/25 p-1 ${on[i] ? "justify-end" : "justify-start"}`}
+                      className="flex h-7 w-12 rounded-full bg-black/25 p-1"
                     >
                       <motion.span
-                        layout
                         className="h-5 w-5 rounded-full bg-white"
+                        initial={false}
+                        animate={{ x: on[i] ? 20 : 0 }}
                         transition={{ type: "spring", stiffness: 500, damping: 32 }}
                       />
                     </button>
@@ -130,17 +132,16 @@ export const KeycardDemo = () => {
           />
           Log
         </p>
-        <ul className="mt-2 h-[10.5rem] overflow-hidden" aria-hidden="true">
-          <AnimatePresence initial={false} mode="popLayout">
-            {log.map(({ id, request, allowed }) => (
+        <ul className="relative mt-2 h-[10.5rem] overflow-hidden" aria-hidden="true">
+          <AnimatePresence initial={false}>
+            {log.map(({ id, request, allowed }, i) => (
               <motion.li
                 key={id}
-                layout
-                className="flex h-14 items-center gap-3 border-t border-border first:border-0"
-                initial={{ opacity: 0, y: -40, rotateX: 70 }}
-                animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ type: "spring", stiffness: 220, damping: 24 }}
+                className={`absolute inset-x-0 top-0 flex h-14 items-center gap-3 border-t ${i ? "border-border" : "border-transparent"}`}
+                initial={{ opacity: 0, y: -ROW }}
+                animate={{ opacity: 1, y: i * ROW }}
+                exit={{ opacity: 0, y: 3 * ROW }}
+                transition={{ type: "spring", stiffness: 220, damping: 30 }}
               >
                 <span
                   className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ring-1 ring-foreground/25 ${allowed ? apps[request.app].face : "bg-secondary text-muted-foreground"}`}
