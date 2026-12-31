@@ -58,7 +58,7 @@ export const Services = () => (
           <p className="mt-6 max-w-[28rem] text-lg leading-relaxed text-muted-foreground">
             I choose the technology for the project, not the other way around. This is what I work on.
           </p>
-          <PlanetSpot tone="main" ring drift={[14, 16]} className="ml-24 mt-24 hidden w-32 lg:block" />
+          <PlanetSpot kind="mist" ring="thin" drift={[14, 16]} className="ml-24 mt-24 hidden w-32 lg:block" />
         </div>
         <ul className="glass rounded-[1.75rem] p-6 sm:p-10">
           {services.map(({ name, text }) => (

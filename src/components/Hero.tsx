@@ -12,8 +12,8 @@ const HeroCanvas = lazy(() => import("@/components/three/HeroCanvas"));
 
 export const Hero = () => (
   <section id="top" className="relative flex min-h-[max(100svh,660px)] items-end overflow-hidden lg:items-center">
-    <PlanetSpot tone="main" moon drift={[14, 18]} className="absolute -bottom-16 -right-24 hidden w-80 lg:block" />
-    <PlanetSpot tone="gold" ring drift={[190, 14]} className="absolute left-[70%] top-[15%] hidden w-11 lg:block" />
+    <PlanetSpot kind="storm" moon drift={[14, 18]} className="absolute -bottom-16 -right-24 hidden w-80 lg:block" />
+    <PlanetSpot kind="crater" ring="bands" drift={[190, 14]} className="absolute left-[70%] top-[15%] hidden w-11 lg:block" />
     <Suspense fallback={null}>
       <HeroCanvas />
     </Suspense>

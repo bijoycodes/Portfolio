@@ -92,7 +92,7 @@ export const Experience = () => {
               From WordPress developer to leading a team, with more than 100 projects on the way.
             </p>
           </div>
-          <PlanetSpot tone="gold" ring drift={[40, 8]} className="hidden w-28 justify-self-center lg:block" />
+          <PlanetSpot kind="saturn" ring="bands" drift={[40, 8]} className="hidden w-28 justify-self-center lg:block" />
         </div>
 
         <div ref={ref} className="relative mt-14 lg:mt-20">

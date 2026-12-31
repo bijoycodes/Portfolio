@@ -11,6 +11,7 @@ import { WorkLogDemo } from "@/components/demos/WorkLogDemo";
 import { FlipHeading } from "@/components/motion/FlipHeading";
 import { PlanetSpot } from "@/components/PlanetSpot";
 import { Stage } from "@/components/Stage";
+import type { PlanetKind } from "@/components/three/planets";
 import { Button } from "@/components/ui/button";
 import { morePlugins, plugins, profile, type Plugin } from "@/data";
 
@@ -21,6 +22,9 @@ const projects: { plugin: Plugin; demo: ReactNode; icon: LucideIcon }[] = [
   { plugin: plugins.switcher, demo: <SwitcherDemo />, icon: Users },
   { plugin: plugins.worklog, demo: <WorkLogDemo />, icon: Clock3 },
 ];
+
+// The planet behind each project
+const worlds: PlanetKind[] = ["lava", "ice", "ocean", "crystal", "desert"];
 
 const smallDemos = [
   { demo: <CourseDemo />, icon: GraduationCap },
@@ -97,7 +101,7 @@ export const Work = () => (
             and try them.
           </p>
         </div>
-        <PlanetSpot tone="gold" ring drift={[50, 8]} className="hidden w-36 justify-self-center lg:block" />
+        <PlanetSpot kind="marble" ring="belt" drift={[50, 8]} className="hidden w-36 justify-self-center lg:block" />
       </div>
 
       <div className="mt-12 space-y-8 lg:mt-16 lg:space-y-12">
@@ -105,9 +109,9 @@ export const Work = () => (
           <div key={plugin.name} className="relative">
             {/* A planet behind the demo side, seen through the glass */}
             {i % 2 === 0 ? (
-              <PlanetSpot tone="gold" moon drift={[14, 26]} className="absolute -left-28 bottom-10 hidden w-52 xl:block" />
+              <PlanetSpot kind={worlds[i]} moon={worlds[i] !== "lava"} drift={[14, 26]} className="absolute -left-28 bottom-10 hidden w-52 xl:block" />
             ) : (
-              <PlanetSpot tone="main" moon drift={[14, 26]} className="absolute -right-28 -top-4 hidden w-48 xl:block" />
+              <PlanetSpot kind={worlds[i]} drift={[14, 26]} className="absolute -right-28 -top-4 hidden w-48 xl:block" />
             )}
             <Project plugin={plugin} demo={demo} icon={icon} flip={i % 2 === 1} />
           </div>

@@ -46,7 +46,7 @@ Every push to `main` is deployed by Vercel.
 | --- | --- | --- |
 | Opening | `Intro.tsx` | The gold bar stretches across the screen and opens the page |
 | Header | `Header.tsx` | Gold bar over the active link, scroll progress, hides while reading down, full-screen menu on phones |
-| Space | `three/SpaceCanvas.tsx`, `three/space.ts` | Stars, clouds and planets behind the whole page |
+| Space | `three/SpaceCanvas.tsx`, `three/space.ts`, `three/planets.ts` | Stars, clouds and planets behind the whole page |
 | Hero | `Hero.tsx`, `three/HeroCanvas.tsx`, `three/scene.ts` | The name in real-time 3D, with a ring of small bars in orbit |
 | Moving band | `Band.tsx` | Service names on a band that speeds up and leans with the scroll |
 | Work | `Work.tsx`, `demos/` | Plugins from GitHub: seven with a working demo. Each one is a thick, solid 3D screen on glass that turns to the mouse (`Stage.tsx`) |
@@ -75,7 +75,7 @@ Add the class `glass` to a panel. It is clear glass with a slight blur and a bri
 ### The space background
 
 - The mouse steers the camera. Stars near the pointer are pushed aside and grow. Scrolling flies forward, and fast scrolling stretches the stars.
-- Planets are placed with `<PlanetSpot />`, an empty box in the layout. The canvas draws a planet where the box is, so a planet never lies behind text. Every planet turns, floats around its place and can have a ring or a moon. `drift` sets how far it floats. Keep `drift` plus about 30px around the box free of text. They are shown from 1024px or 1280px wide.
+- Planets are placed with `<PlanetSpot />`, an empty box in the layout. The canvas draws a planet where the box is, so a planet never lies behind text. Every planet is another kind of world (`kind`): storm, crater, marble, lava, ice, ocean, crystal, desert, mist, saturn or eclipse. Use each kind once, so no two look the same. A planet turns, floats around its place and can have a moon or a ring (`bands`, `thin` or a `belt` of rocks). The surfaces are in `three/planets.ts`, in colours made from the theme. `drift` sets how far it floats. Keep `drift` plus about 30px around the box free of text. They are shown from 1024px or 1280px wide.
 - `body` has no background colour, because the canvas lies behind it. The page colour is on `html`.
 - A comet crosses the sky every few seconds.
 - Drawing stops when the browser tab is hidden. Without WebGL, the plain page colour is shown.

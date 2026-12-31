@@ -34,7 +34,7 @@ export const Education = () => (
     <div className="wrap">
       <FlipHeading lines={["Education"]} className="text-[clamp(2.3rem,6.2vw,5rem)]" />
       <div className="relative mt-10 lg:mt-14">
-        <PlanetSpot tone="main" drift={[60, 6]} className="absolute right-6 -top-44 hidden w-40 xl:block" />
+        <PlanetSpot kind="eclipse" drift={[60, 6]} className="absolute right-6 -top-44 hidden w-40 xl:block" />
         <ul className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {education.map((item, i) => (
             <Card key={item.title} icon={GraduationCap} index={i} {...item} />

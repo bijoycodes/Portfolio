@@ -2,22 +2,18 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
-  DoubleSide,
-  Group,
   LineSegments,
   MathUtils,
   Mesh,
-  Object3D,
   PerspectiveCamera,
   PlaneGeometry,
   Points,
-  RingGeometry,
   Scene,
   ShaderMaterial,
-  SphereGeometry,
   Vector2,
   WebGLRenderer,
 } from "three";
+import { planetMaker } from "./planets";
 
 export type SpaceColours = { main: string; gold: string; ink: string; paper: string; dark: boolean };
 export type Space = { setColours: (colours: SpaceColours) => void; dispose: () => void };
@@ -116,7 +112,14 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     uStar: { value: new Color() },
     uMain: { value: new Color() },
     uGold: { value: new Color() },
-    uShade: { value: new Color() }, // dark side of the planets, close to the page colour
+    uShade: { value: new Color() }, // dark side of the planets
+    // More colours for the planets, made from the four of the theme
+    uRose: { value: new Color() },
+    uDusk: { value: new Color() },
+    uPale: { value: new Color() },
+    uInk: { value: new Color() },
+    uGlow: { value: 1 },
+    uNight: { value: 0.1 }, // how much colour is left on the dark side
     uStrength: { value: 1 },
     uHaze: { value: 1 },
   };
@@ -217,91 +220,29 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     comet.uGlow.value = Math.sin(seen * Math.PI) * brightness * 0.9;
   };
 
-  const sphere = new SphereGeometry(1, 64, 48);
-  const ring = new RingGeometry(1.45, 2.25, 128, 1);
-  // Every PlanetSpot on the page gets a planet
-  const makePlanet = (spot: HTMLElement, i: number) => {
-    const gold = spot.dataset.planet === "gold";
-    const group = new Group();
-    const ball = new Mesh(
-      sphere,
-      material(
-        `varying vec3 vNormal2; varying vec3 vSpot; varying vec3 vView;
-         void main() {
-           vNormal2 = normalize(mat3(modelMatrix) * normal); vSpot = position;
-           vec4 world = modelMatrix * vec4(position, 1.0); vView = normalize(cameraPosition - world.xyz);
-           gl_Position = projectionMatrix * viewMatrix * world;
-         }`,
-        `${noise}
-         uniform vec3 uMain, uGold, uShade; uniform float uTime, uSide, uSeed;
-         varying vec3 vNormal2; varying vec3 vSpot; varying vec3 vView;
-         void main() {
-           vec3 colour = mix(uMain, uGold, uSide);
-           // Bands with storms in them. Both are fixed to the ground, so you can see the planet turn.
-           float swirl = noise(vSpot.xz * 2.6 + uSeed) + noise(vSpot.zy * 3.4 - uSeed);
-           float bands = fbm(vec2(vSpot.y * 6.0 + swirl * 1.3 + uSeed, swirl * 1.7));
-           float storm = smoothstep(0.62, 0.8, noise(vSpot.xy * 3.1 + uSeed) * 0.5 + noise(vSpot.yz * 3.1 + uSeed) * 0.5);
-           bands = clamp(bands * 1.35 - 0.12 - storm * 0.45, 0.0, 1.0);
-           float light = smoothstep(-0.15, 1.05, dot(vNormal2, normalize(vec3(-0.8, 0.7, 0.3))));
-           float rim = pow(1.0 - max(dot(vNormal2, vView), 0.0), 3.0);
-           vec3 body = mix(uShade, colour, light * (0.42 + bands * 0.6));
-           gl_FragColor = vec4(mix(body, colour, rim * light * 0.8), smoothstep(0.0, 0.12, dot(vNormal2, vView)));
-           #include <colorspace_fragment>
-         }`,
-        { uSide: { value: gold ? 1 : 0 }, uSeed: { value: i * 7 } },
-      ),
-    );
-    (ball.material as ShaderMaterial).depthWrite = true;
-    group.add(ball);
-    const spinning: [Object3D, number][] = [[ball, 0.3]];
-    if (spot.dataset.ring) {
-      const disc = new Mesh(
-        ring,
-        material(
-          `varying float vR; varying vec2 vPlace; void main() { vR = length(position.xy); vPlace = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-          `${noise} uniform vec3 uGold, uMain; uniform float uSide; varying float vR; varying vec2 vPlace;
-           void main() {
-             float bands = 0.35 + 0.65 * noise(vec2(vR * 22.0, 1.0));
-             bands *= 0.55 + 0.75 * noise(vPlace * 2.2); // brighter and thinner parts, so the turning shows
-             float edge = smoothstep(1.45, 1.52, vR) * (1.0 - smoothstep(2.1, 2.25, vR));
-             gl_FragColor = vec4(mix(uGold, uMain, uSide * 0.75), bands * edge * 0.6);
-             #include <colorspace_fragment>
-           }`,
-          { uSide: { value: gold ? 1 : 0 } },
-        ),
-      );
-      (disc.material as ShaderMaterial).side = DoubleSide;
-      disc.rotation.set(-1.25, 0.25, 0);
-      group.add(disc);
-      spinning.push([disc, 0.16]);
-    }
-    if (spot.dataset.moon) {
-      const orbit = new Group();
-      const moon = new Mesh(sphere, (ball.material as ShaderMaterial).clone());
-      const { uniforms } = moon.material as ShaderMaterial;
-      // Clones copy their values. The moon must follow the time and the theme.
-      Object.assign(uniforms, shared, { uSide: { value: 0 } });
-      uniforms.uSide.value = gold ? 0 : 1;
-      moon.scale.setScalar(0.13);
-      moon.position.x = 1.5;
-      orbit.add(moon);
-      orbit.rotation.set(0.45, 0, 0);
-      group.add(orbit);
-      spinning.push([orbit, 0.45]);
-    }
-    scene.add(group);
-    const [driftX, driftY] = (spot.dataset.drift ?? "0,0").split(",").map(Number);
-    return { spot, group, spinning, driftX, driftY };
-  };
+  const makePlanet = planetMaker(material);
   const planets = [...document.querySelectorAll<HTMLElement>("[data-planet]")].map(makePlanet);
+  planets.forEach(({ group }) => scene.add(group));
+  // Every planet has its own shader. They are prepared in the background, so scrolling to one does not stutter.
+  let ready = false;
+  let gone = false;
 
-  const targets = { uStar: new Color(), uMain: new Color(), uGold: new Color(), uShade: new Color() };
+  const targets = { uStar: new Color(), uMain: new Color(), uGold: new Color(), uShade: new Color(), uRose: new Color(), uDusk: new Color(), uPale: new Color(), uInk: new Color() };
   let brightness = 1;
   const setTargets = ({ main, gold, ink, paper, dark }: SpaceColours) => {
     targets.uStar.set(dark ? paper : ink);
     targets.uMain.set(main);
     targets.uGold.set(gold);
-    targets.uShade.set(ink).lerp(new Color(dark ? "#000000" : "#ffffff"), dark ? 0.35 : 0.88);
+    targets.uPale.set(paper);
+    targets.uInk.set(ink);
+    // Neighbours of the main colour on the colour wheel
+    const { h, s, l } = new Color(main).getHSL({ h: 0, s: 0, l: 0 });
+    targets.uRose.setHSL((h + 0.93) % 1, s * 0.85, Math.min(l * 1.2, 0.68));
+    targets.uDusk.setHSL((h + 0.74) % 1, s * 0.62, 0.5);
+    // On a white page the dark side keeps more colour, so it does not look like a hole
+    targets.uShade.set(ink).lerp(dark ? new Color("#000000") : targets.uDusk, dark ? 0.45 : 0.4);
+    shared.uNight.value = dark ? 0.06 : 0.3;
+    shared.uGlow.value = dark ? 1 : 0.75;
     brightness = dark ? 1 : 0.65;
     shared.uHaze.value = dark ? 0.24 : 0.1;
   };
@@ -363,10 +304,10 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
     camera.rotation.set(steer.y * 0.02, -steer.x * 0.03, -steer.x * 0.02);
 
     const time = shared.uTime.value;
-    planets.forEach(({ spot, group, spinning, driftX, driftY }, i) => {
+    planets.forEach(({ spot, group, turn, driftX, driftY }, i) => {
       const { left, top, width, height } = spot.getBoundingClientRect();
       const reach = width * 1.2 + driftY;
-      group.visible = width > 0 && top + height + reach > 0 && top - reach < window.innerHeight;
+      group.visible = ready && width > 0 && top + height + reach > 0 && top - reach < window.innerHeight;
       if (!group.visible) return;
       const unit = (2 * halfHeight) / window.innerHeight; // one px at the distance of the planets
       group.position.set(
@@ -376,11 +317,7 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
       );
       group.scale.setScalar((width / 2) * unit);
       group.rotation.set(0.15, 0, (i % 2 ? -0.3 : 0.32) + Math.sin(time * 0.17 + i) * 0.07);
-      spinning.forEach(([part, speed]) => {
-        // The ring turns in its own plane, everything else around the upright axis
-        if (part instanceof Mesh && part.geometry === ring) part.rotation.z = time * speed;
-        else part.rotation.y = time * speed + i;
-      });
+      turn(time);
     });
     if (!still) moveComet(time);
     renderer.render(scene, camera);
@@ -400,6 +337,11 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
   resize();
   draw(0);
   run();
+  renderer.compileAsync(scene, camera).then(() => {
+    if (gone) return;
+    ready = true;
+    if (still) draw(0);
+  });
 
   const sizes = new ResizeObserver(() => {
     resize();
@@ -420,6 +362,7 @@ export const createSpace = (canvas: HTMLCanvasElement, colours: SpaceColours, st
       if (still) draw(0);
     },
     dispose: () => {
+      gone = true;
       cancelAnimationFrame(frame);
       sizes.disconnect();
       document.removeEventListener("visibilitychange", run);
