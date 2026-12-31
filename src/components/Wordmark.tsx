@@ -1,11 +1,11 @@
 import { cn } from "@/lib/utils";
 import { bar, box, letters } from "@/lib/wordmark";
 
-/** The flat logo. Letters take the text colour, the bar is gold unless `mono` is set. */
+/** The flat logo. It takes the theme colours, or only the text colour when `mono` is set. */
 export const Wordmark = ({ className, mono = false }: { className?: string; mono?: boolean }) => (
   <svg viewBox={box.join(" ")} className={cn("group/mark overflow-visible", className)} aria-hidden="true">
     {letters.map(({ char, d }) => (
-      <path key={char} d={d} fill="currentColor" />
+      <path key={char} d={d} fill={mono ? "currentColor" : "var(--logo)"} />
     ))}
     <rect
       x={bar.x}

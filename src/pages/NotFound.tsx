@@ -9,7 +9,7 @@ const NotFound = () => (
     {/* The logo with its bar sliding off */}
     <svg viewBox={box.join(" ")} className="w-64 overflow-visible sm:w-80" aria-hidden="true">
       {letters.map(({ char, d }) => (
-        <path key={char} d={d} fill="currentColor" />
+        <path key={char} d={d} fill="var(--logo)" />
       ))}
       <motion.rect
         x={bar.x}

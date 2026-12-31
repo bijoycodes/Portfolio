@@ -60,11 +60,11 @@ export const Services = () => (
           </p>
           <PlanetSpot tone="main" ring className="ml-24 mt-24 hidden w-32 lg:block" />
         </div>
-        <ul>
+        <ul className="glass rounded-[1.75rem] p-6 sm:p-10">
           {services.map(({ name, text }) => (
             <motion.li
               key={name}
-              className="group relative border-b border-border py-7 first:pt-0 last:border-0 lg:py-8"
+              className="group relative border-b border-border py-7 first:pt-0 last:border-0 last:pb-0 lg:py-8"
               initial={{ rotateX: -35, opacity: 0, transformPerspective: 1000 }}
               whileInView={{ rotateX: 0, opacity: 1 }}
               viewport={{ once: true, amount: 0.4 }}

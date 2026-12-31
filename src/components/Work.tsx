@@ -40,13 +40,13 @@ const CodeLink = ({ plugin }: { plugin: Plugin }) => (
 /** One plugin: a small working demo next to what it does. The sides swap on every second one. */
 const Project = ({ plugin, demo, flip }: { plugin: Plugin; demo: ReactNode; flip: boolean }) => (
   <motion.article
-    className="grid grid-cols-1 overflow-hidden rounded-[1.75rem] border border-border bg-card lg:grid-cols-2"
+    className="glass grid grid-cols-1 overflow-hidden rounded-[1.75rem] lg:grid-cols-2"
     initial={{ rotateX: 14, scale: 0.94, opacity: 0, transformPerspective: 1500 }}
     whileInView={{ rotateX: 0, scale: 1, opacity: 1 }}
     viewport={{ once: true, amount: 0.15 }}
     transition={{ type: "spring", stiffness: 70, damping: 18 }}
   >
-    <div className={`flex items-center justify-center overflow-hidden bg-stage ${flip ? "lg:order-2" : ""}`}>
+    <div className={`flex items-center justify-center overflow-hidden bg-stage/45 ${flip ? "lg:order-2" : ""}`}>
       <div className="w-full max-w-[34rem]">{demo}</div>
     </div>
     <div className="flex flex-col items-start gap-5 p-6 sm:p-10 xl:p-12">
@@ -92,13 +92,21 @@ export const Work = () => (
 
       <div className="mt-12 space-y-8 lg:mt-16 lg:space-y-12">
         {projects.map(({ plugin, demo }, i) => (
-          <Project key={plugin.name} plugin={plugin} demo={demo} flip={i % 2 === 1} />
+          <div key={plugin.name} className="relative">
+            {/* A planet behind the demo side, seen through the glass */}
+            {i % 2 === 0 ? (
+              <PlanetSpot tone="main" className="absolute -left-16 bottom-8 hidden w-56 xl:block" />
+            ) : (
+              <PlanetSpot tone="gold" className="absolute -right-14 -top-14 hidden w-52 xl:block" />
+            )}
+            <Project plugin={plugin} demo={demo} flip={i % 2 === 1} />
+          </div>
         ))}
       </div>
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:mt-12 lg:grid-cols-2 lg:gap-12">
         {morePlugins.map((plugin) => (
-          <article key={plugin.name} className="flex flex-col items-start gap-4 border-t-[5px] border-highlight pt-7">
+          <article key={plugin.name} className="glass flex flex-col items-start gap-4 rounded-[1.75rem] p-6 sm:p-10">
             <h3 className="display-sm text-2xl">{plugin.name}</h3>
             <p className="flex-1 leading-relaxed text-muted-foreground">{plugin.text}</p>
             <Tech items={plugin.tech} />

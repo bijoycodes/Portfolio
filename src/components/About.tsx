@@ -1,11 +1,10 @@
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CountUp } from "@/components/motion/CountUp";
 import { FlipHeading } from "@/components/motion/FlipHeading";
 import { Tilt } from "@/components/motion/Tilt";
 import { WordReveal } from "@/components/motion/WordReveal";
-import { PlanetSpot } from "@/components/PlanetSpot";
-import { facts, profile, timeline } from "@/data";
+import { facts, profile } from "@/data";
 import photo from "@/assets/bijoy.jpg";
 
 /** The photo is the stem of the logo's i, with the gold bar floating above it */
@@ -46,43 +45,6 @@ const Portrait = () => {
   );
 };
 
-const Timeline = () => {
-  const ref = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 80%", "end 60%"] });
-  const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 26 });
-
-  return (
-    <ol ref={ref} className="relative mt-20 lg:mt-28">
-      <span className="absolute bottom-0 left-0 top-0 w-[5px] rounded-sm bg-secondary" aria-hidden="true" />
-      <motion.span
-        className="absolute bottom-0 left-0 top-0 w-[5px] origin-top rounded-sm bg-highlight"
-        style={{ scaleY }}
-        aria-hidden="true"
-      />
-      {timeline.map(({ when, title, place, text }) => (
-        <motion.li
-          key={title}
-          className="group grid gap-x-12 gap-y-2 rounded-r-2xl py-8 pl-8 pr-4 transition-colors duration-300 hover:bg-card sm:pl-12 lg:grid-cols-[12rem_1fr] lg:py-10"
-          initial={{ rotateX: -40, opacity: 0, transformPerspective: 1000 }}
-          whileInView={{ rotateX: 0, opacity: 1 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ type: "spring", stiffness: 80, damping: 16 }}
-          style={{ transformOrigin: "50% 0%" }}
-        >
-          <p className="pt-1 text-lg text-muted-foreground">{when}</p>
-          <div>
-            <h3 className="display-sm text-xl transition-transform duration-500 group-hover:translate-x-2 sm:text-2xl lg:text-3xl">
-              {title}
-            </h3>
-            <p className="mt-1 text-lg font-semibold text-brand">{place}</p>
-            {text && <p className="mt-2 max-w-[42rem] leading-relaxed text-muted-foreground">{text}</p>}
-          </div>
-        </motion.li>
-      ))}
-    </ol>
-  );
-};
-
 export const About = () => (
   <section id="about" className="overflow-x-clip py-20 lg:py-32">
     <div className="wrap">
@@ -95,7 +57,7 @@ export const About = () => (
           />
           <WordReveal
             className="mt-8 max-w-[40rem] text-xl leading-relaxed lg:text-2xl lg:leading-relaxed"
-            text="I work on both sides of a project: PHP and WordPress on one, JavaScript and React on the other. I take it from requirements and planning to deployment, and I talk to the client directly along the way. Right now I'm learning Laravel, AI and automation."
+            text="I work on both sides of a project: PHP and WordPress on one, JavaScript and React on the other. I take it from requirements and planning to deployment, and I talk to the client directly along the way."
           />
           <dl className="mt-12 flex flex-wrap gap-x-16 gap-y-8">
             {facts.map(({ value, suffix, label }) => (
@@ -108,10 +70,6 @@ export const About = () => (
             ))}
           </dl>
         </div>
-      </div>
-      <div className="relative">
-        <Timeline />
-        <PlanetSpot tone="gold" className="absolute -right-10 bottom-0 hidden w-52 xl:block" />
       </div>
     </div>
   </section>

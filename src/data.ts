@@ -47,7 +47,9 @@ export const nav = [
   { label: "Work", id: "portfolio" },
   { label: "Services", id: "services" },
   { label: "About", id: "about" },
+  { label: "Experience", id: "experience" },
   { label: "Stack", id: "skills" },
+  { label: "Education", id: "education" },
   { label: "Contact", id: "contact" },
 ];
 
@@ -181,22 +183,34 @@ export const facts = [
   { value: 100, suffix: "+", label: "projects completed" },
 ];
 
-export const timeline = [
+export const experience = [
   {
     when: "2023 to now",
     title: "Full Stack Developer and Head of the Custom Development Team",
     place: "Forazitech",
-    text: "I lead the team and work on every kind of project it takes on: client websites, ERP systems, custom plugins and web apps.",
+    points: [
+      "I lead the custom development team and still write code myself",
+      "We build client websites, ERP systems, custom plugins and web apps",
+      "Custom themes, WooCommerce solutions and REST API integrations for international clients",
+    ],
   },
   {
     when: "2022 to 2023",
     title: "WordPress Developer",
     place: "BdCalling",
-    text: "I ran WordPress projects from start to finish, including six months as Key Account Manager.",
+    points: [
+      "I ran WordPress projects from the requirements to the final delivery",
+      "Six months as Key Account Manager, looking after client accounts",
+    ],
   },
-  { when: "2023 to 2026", title: "BSc in Computer Science and Engineering", place: "Southeast University" },
-  { when: "Before 2023", title: "Diploma in Computer Technology", place: "Dhaka Polytechnic Institute" },
 ];
+
+export const education = [
+  { when: "2023 to 2026", title: "BSc in Computer Science and Engineering", place: "Southeast University" },
+  { when: "2018 to 2023", title: "Diploma in Computer Technology", place: "Dhaka Polytechnic Institute" },
+];
+
+export const learning = { when: "Now", title: "Laravel, AI and automation", place: "What I'm learning alongside my work" };
 
 export type Tool = { name: string; path?: string };
 const tool = (name: string, icon?: { path: string }): Tool => ({ name, path: icon?.path });

@@ -34,7 +34,7 @@ Every push to `main` is deployed by Vercel.
 
 | What | Where |
 | --- | --- |
-| Links, plugins, services, project steps, experience, stack | `src/data.ts` |
+| Links, plugins, services, project steps, experience, education, stack | `src/data.ts` |
 | Headings and intro text | The section's file in `src/components/` |
 | Colour themes | `src/theme/palettes.ts` |
 | Photo | `src/assets/bijoy.jpg` |
@@ -51,8 +51,10 @@ Every push to `main` is deployed by Vercel.
 | Moving band | `Band.tsx` | Service names on a band that speeds up and leans with the scroll |
 | Work | `Work.tsx`, `demos/` | Plugins from GitHub: five with a small working demo, two as text |
 | Services | `Services.tsx` | What I do, and four project steps on a line that fills on scroll |
-| About | `About.tsx` | Photo with depth, text that lights up word by word, timeline that fills on scroll |
+| About | `About.tsx` | Photo with depth, text that lights up word by word |
+| Experience | `Experience.tsx` | Jobs on a line that fills on scroll |
 | Stack | `Stack.tsx` | A 3D drum of tools. Drag it, or pick a group |
+| Education | `Education.tsx` | Glass cards that turn towards the mouse |
 | Contact | `Contact.tsx` | Section grows to full width, form tilts into place, live time in Dhaka |
 | Footer | `Footer.tsx` | Logo that builds itself |
 | 404 page | `pages/NotFound.tsx` | Logo with its bar sliding off |
@@ -64,6 +66,10 @@ The floating buttons in the bottom right corner switch between light and dark mo
 Each theme is four colours in `src/theme/palettes.ts`: `main`, `gold` (the bar), `ink` and `paper`. `src/index.css` mixes every other colour from them. Add a theme to that file and it appears in the switcher.
 
 A small script in `index.html` applies the saved theme before the page is drawn, so it never flashes in the wrong colours.
+
+### Glass panels
+
+Add the class `glass` to a panel for the frosted look: it blurs the space behind it, and `GlassLight.tsx` moves a light over it with the mouse. `glass-strong` lets less through, for forms and menus. The header uses `glass-bar`, which is just as strong. The colours are the `--glass` values in `src/index.css`.
 
 ### The space background
 
@@ -94,6 +100,8 @@ Do not animate `height` to `"auto"` with Framer Motion here. It resets the scrol
 ## Logo
 
 The logo is the name **Bijoy**, with one gold bar joining the dots of the i and the j. That bar is used all over the site.
+
+The logo on the site follows the colour theme: the letters take the main colour and the bar takes the second one. In dark mode a dark main colour is made lighter, so the logo stays easy to see. The icon in the browser tab changes too. The files below are always red and gold.
 
 | File | Use |
 | --- | --- |

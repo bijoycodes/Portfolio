@@ -1,3 +1,5 @@
+import { bar, letters } from "@/lib/wordmark";
+
 // Every colour on the site comes from these four per palette. Add a palette here and it appears in the switcher.
 export type Palette = { id: string; name: string; main: string; gold: string; ink: string; paper: string };
 
@@ -26,6 +28,26 @@ const luminance = (hex: string) => {
 /** White text on the main colour where it is readable, dark text where it is not */
 const onMain = ({ main, ink }: Palette) => (1.05 / (luminance(main) + 0.05) >= 4.4 ? "#FFFFFF" : ink);
 
+/** The main colour for the logo on a dark page, made lighter only as far as needed to stand out */
+const onDark = ({ main, ink }: Palette) => {
+  const mix = (share: number) =>
+    "#" +
+    [1, 3, 5]
+      .map((i) => parseInt(main.slice(i, i + 2), 16))
+      .map((v) => Math.round(v + (255 - v) * share).toString(16).padStart(2, "0"))
+      .join("");
+  let share = 0;
+  while (share < 0.7 && (luminance(mix(share)) + 0.05) / (luminance(ink) + 0.05) < 3.6) share += 0.04;
+  return mix(share);
+};
+
+/** The browser tab icon: the i and the j under their bar, in the colours of the theme */
+const tabIcon = ({ ink, paper, gold }: Palette) => {
+  const [, i, j] = letters;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${ink}"/><g transform="translate(32 32) scale(.3) translate(-211.1 -105.7)"><path fill="${paper}" d="${i.d} ${j.d}"/><rect x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}" rx="${bar.radius}" fill="${gold}"/></g></svg>`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+};
+
 export const applyTheme = (palette: Palette, mode: Mode) => {
   const vars = {
     "--main": palette.main,
@@ -33,6 +55,7 @@ export const applyTheme = (palette: Palette, mode: Mode) => {
     "--ink": palette.ink,
     "--paper": palette.paper,
     "--on-main": onMain(palette),
+    "--logo-dark": onDark(palette),
   };
   const root = document.documentElement;
   Object.entries(vars).forEach(([name, value]) => root.style.setProperty(name, value));
@@ -40,5 +63,6 @@ export const applyTheme = (palette: Palette, mode: Mode) => {
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", mode === "dark" ? palette.ink : "#FFFFFF");
+  document.querySelector('link[rel="icon"][type="image/svg+xml"]')?.setAttribute("href", tabIcon(palette));
   return vars;
 };

@@ -55,7 +55,7 @@ export const Footer = () => (
             variants={{ hidden: { y: 190 }, show: { y: 0 } }}
             transition={{ ...spring, delay: i * 0.07 }}
           >
-            <motion.path d={d} fill="currentColor" whileHover={{ y: -12 }} transition={spring} />
+            <motion.path d={d} fill="var(--logo)" whileHover={{ y: -12 }} transition={spring} />
           </motion.g>
         ))}
         <motion.rect

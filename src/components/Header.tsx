@@ -43,7 +43,7 @@ export const Header = () => {
   useEffect(() => {
     if (!open) return;
     const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
-    const wide = window.matchMedia("(min-width: 768px)");
+    const wide = window.matchMedia("(min-width: 1024px)");
     const onWide = () => wide.matches && setOpen(false);
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", close);
@@ -63,27 +63,27 @@ export const Header = () => {
       onFocusCapture={() => setHidden(false)}
     >
       <div
-        className={`relative z-10 transition-colors duration-300 ${scrolled || open ? "bg-background" : "bg-transparent"}`}
+        className={`relative z-10 transition-colors duration-300 ${scrolled && !open ? "glass-bar" : ""}`}
       >
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-6">
           <a href="#top" className="group/logo" aria-label="Bijoy, back to top" onClick={() => setOpen(false)}>
             <Wordmark className="h-8 w-auto" />
           </a>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden items-center lg:flex">
             {nav.map(({ label, id }) => (
               <a
                 key={id}
                 href={`#${id}`}
                 aria-current={active === id ? "true" : undefined}
-                className={`relative px-4 py-3 font-semibold transition-colors ${
+                className={`relative whitespace-nowrap px-3 py-3 xl:px-4 font-semibold transition-colors ${
                   active === id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {active === id && (
                   <motion.span
                     layoutId="nav-bar"
-                    className="absolute inset-x-4 top-1 h-[5px] rounded-sm bg-highlight"
+                    className="absolute inset-x-3 top-1 h-[5px] rounded-sm bg-highlight"
                     transition={{ type: "spring", stiffness: 380, damping: 28 }}
                   />
                 )}
@@ -92,7 +92,7 @@ export const Header = () => {
             ))}
           </nav>
 
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <Magnetic>
               <Button variant="primary" asChild>
                 <a href="#contact">Start a project</a>
@@ -102,7 +102,7 @@ export const Header = () => {
 
           <button
             type="button"
-            className="-mr-2 flex h-11 w-11 flex-col items-center justify-center gap-[7px] md:hidden"
+            className="-mr-2 flex h-11 w-11 flex-col items-center justify-center gap-[7px] lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -124,7 +124,7 @@ export const Header = () => {
           <motion.nav
             id="mobile-menu"
             aria-label="Main"
-            className="fixed inset-0 flex h-[100dvh] flex-col justify-center gap-2 bg-background px-6 [perspective:900px] md:hidden"
+            className="fixed inset-0 flex h-[100dvh] flex-col justify-center gap-1 bg-background/80 px-6 backdrop-blur-2xl [perspective:900px] lg:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
@@ -135,7 +135,7 @@ export const Header = () => {
                 key={id}
                 href={`#${id}`}
                 onClick={() => setOpen(false)}
-                className="display origin-bottom py-2 text-[clamp(2.6rem,13vw,4rem)]"
+                className="display origin-bottom py-1.5 text-[clamp(2.1rem,min(11vw,7.5svh),4rem)]"
                 initial={{ rotateX: -80, opacity: 0 }}
                 animate={{ rotateX: 0, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 120, damping: 15, delay: 0.15 + i * 0.06 }}

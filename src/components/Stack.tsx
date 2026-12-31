@@ -124,7 +124,7 @@ export const Stack = () => {
       <div className="wrap grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div>
           <FlipHeading lines={["What I", "build with"]} className="text-[clamp(2.4rem,7vw,5.75rem)]" />
-          <div className="mt-10">
+          <div className="glass mt-10 rounded-[1.75rem] px-6 py-2 sm:px-8">
             {stack.map(({ name, text, tools }, i) => {
               const open = i === active;
               return (
@@ -164,7 +164,7 @@ export const Stack = () => {
                             {tools.map((tool, n) => (
                               <motion.li
                                 key={tool.name}
-                                className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-2 font-medium"
+                                className="flex items-center gap-2 rounded-lg bg-secondary/70 px-3 py-2 font-medium"
                                 initial={{ opacity: 0, rotateX: -80 }}
                                 animate={{ opacity: 1, rotateX: 0 }}
                                 transition={{ type: "spring", stiffness: 180, damping: 16, delay: 0.05 + n * 0.03 }}

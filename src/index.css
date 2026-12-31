@@ -13,6 +13,15 @@
     --ink: #2a0a12;
     --paper: #fff6f0;
     --on-main: #ffffff;
+    --logo-dark: #e5273d;
+
+    --logo: var(--main);
+    --glass: color-mix(in oklab, var(--paper), transparent 42%);
+    --glass-strong: color-mix(in oklab, var(--paper), transparent 12%);
+    --glass-edge: rgb(255 255 255 / 0.95);
+    --glass-line: color-mix(in oklab, var(--ink), transparent 86%);
+    --glass-light: rgb(255 255 255 / 0.85);
+    --glass-shadow: color-mix(in oklab, var(--ink), transparent 84%);
 
     --background: #ffffff;
     --foreground: var(--ink);
@@ -45,6 +54,13 @@
   }
 
   .dark {
+    --logo: var(--logo-dark);
+    --glass: color-mix(in oklab, color-mix(in oklab, var(--ink), white 9%), transparent 45%);
+    --glass-strong: color-mix(in oklab, color-mix(in oklab, var(--ink), white 5%), transparent 14%);
+    --glass-edge: rgb(255 255 255 / 0.28);
+    --glass-line: rgb(255 255 255 / 0.13);
+    --glass-light: rgb(255 255 255 / 0.11);
+    --glass-shadow: rgb(0 0 0 / 0.5);
     --background: color-mix(in oklab, var(--ink), black 38%);
     --foreground: var(--paper);
     --card: color-mix(in oklab, var(--ink), white 4%);
@@ -104,8 +120,32 @@
     font-variation-settings: "wdth" 112;
   }
 
+  /* Frosted glass: blurs what is behind it, with a bright top edge and a light that follows the mouse (GlassLight.tsx) */
+  .glass,
+  .glass-bar {
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    backdrop-filter: blur(16px) saturate(1.5);
+  }
+
+  .glass {
+    border: 1px solid var(--glass-line);
+    background-image: radial-gradient(
+      26rem circle at var(--light-x, 15%) var(--light-y, -10%),
+      var(--glass-light),
+      transparent 70%
+    );
+    box-shadow: inset 0 1px 0 var(--glass-edge), 0 24px 50px -28px var(--glass-shadow);
+  }
+
+  /* Less see-through, so text on it stays easy to read */
+  .glass-bar,
+  .glass-strong {
+    background-color: var(--glass-strong);
+  }
+
   .chip {
-    @apply rounded-md bg-secondary px-2.5 py-1 text-sm text-muted-foreground;
+    @apply rounded-md bg-secondary/70 px-2.5 py-1 text-sm text-muted-foreground;
   }
 
   .text-link {

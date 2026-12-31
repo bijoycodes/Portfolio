@@ -59,7 +59,7 @@ const ContactForm = () => {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-card p-6 text-foreground sm:p-9">
+    <div className="relative glass glass-strong overflow-hidden rounded-3xl p-6 text-foreground sm:p-9">
       <form onSubmit={onSubmit}>
         {/* Disabled only after sending: disabled fields are left out of the email */}
         <fieldset disabled={status === "sent"} className="space-y-5">

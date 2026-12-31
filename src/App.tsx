@@ -6,6 +6,7 @@ import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Cursor } from "@/components/Cursor";
+import { GlassLight } from "@/components/GlassLight";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import Index from "./pages/Index";
@@ -33,6 +34,7 @@ const App = () => (
             </Routes>
           </BrowserRouter>
           <ThemeSwitcher />
+          <GlassLight />
           <Cursor />
         </ThemeProvider>
       </MotionConfig>

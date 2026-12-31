@@ -54,7 +54,7 @@ export const ThemeSwitcher = () => {
             id="theme-panel"
             role="group"
             aria-label="Colour theme"
-            className="pointer-events-auto w-[17.5rem] origin-bottom-right rounded-2xl border border-border bg-popover p-3 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.45)]"
+            className="pointer-events-auto w-[17.5rem] origin-bottom-right glass glass-strong rounded-2xl p-3"
             initial={{ rotateX: -50, scale: 0.7, opacity: 0 }}
             animate={{ rotateX: 0, scale: 1, opacity: 1 }}
             exit={{ rotateX: -30, scale: 0.8, opacity: 0, transition: { duration: 0.18 } }}
@@ -91,7 +91,7 @@ export const ThemeSwitcher = () => {
       </AnimatePresence>
 
       <motion.div
-        className="pointer-events-auto flex items-center gap-1 rounded-2xl border border-border bg-popover p-1 lg:flex-col shadow-[0_14px_40px_-12px_rgb(0_0_0/0.4)]"
+        className="pointer-events-auto flex items-center gap-1 glass rounded-2xl p-1 lg:flex-col"
         initial={{ y: 130 }}
         animate={{ y: away && !open && !roomy ? 130 : 0 }}
         transition={{ type: "spring", stiffness: 160, damping: 20 }}

@@ -32,7 +32,7 @@ const HeroCanvas = () => {
     }
   }, [still]);
 
-  if (failed) return <Wordmark className="absolute left-[19%] top-[14%] w-[62%] text-primary lg:left-[60%] lg:top-[38%] lg:w-[29%]" />;
+  if (failed) return <Wordmark className="absolute left-[19%] top-[14%] w-[62%] lg:left-[60%] lg:top-[38%] lg:w-[29%]" />;
 
   return (
     <canvas
