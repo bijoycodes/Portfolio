@@ -48,7 +48,7 @@ export const ThemeSwitcher = () => {
   }, [open]);
 
   return (
-    <div ref={box} className="pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 [perspective:900px] max-sm:bottom-auto max-sm:right-[5.1rem] max-sm:top-[1.125rem] max-sm:flex-col-reverse lg:right-3">
+    <div ref={box} className="print:hidden pointer-events-none fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 [perspective:900px] max-sm:bottom-auto max-sm:right-[5.1rem] max-sm:top-[1.125rem] max-sm:flex-col-reverse lg:right-3">
       <AnimatePresence>
         {open && (
           <motion.div

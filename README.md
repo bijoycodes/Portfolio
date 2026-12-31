@@ -27,6 +27,7 @@ npm run dev      # http://localhost:8080
 | `npm run build` | Production build in `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run lint` | ESLint |
+| `npm run cv` | Makes the PDF of the CV again. Needs Chrome, or the path of another Chromium browser in the variable `CHROME` |
 
 Every push to `main` is deployed by Vercel.
 
@@ -35,6 +36,7 @@ Every push to `main` is deployed by Vercel.
 | What | Where |
 | --- | --- |
 | Links, what the headline changes to, plugins, services, project steps, experience, education, stack | `src/data.ts` |
+| CV | `cv` in `src/data.ts`, then run `npm run cv` |
 | Headings and intro text | The section's file in `src/components/` |
 | Colour themes | `src/theme/palettes.ts` |
 | Photo | `src/assets/bijoy.jpg` |
@@ -53,12 +55,19 @@ Every push to `main` is deployed by Vercel.
 | Apps | `Apps.tsx` | Mobile apps with React Native: one example app on two thick 3D phones, an iPhone and an Android, at the same time. The chosen product comes out of the screen |
 | Services | `Services.tsx` | What I do, and four project steps on a line that fills on scroll |
 | About | `About.tsx` | Photo with depth, text that lights up word by word |
-| Experience | `Experience.tsx` | Timeline with a stop for every role: date and skills on one side, the work on the other. The gold bar travels down the line on scroll. Keep the jobs the same as in the published CV |
+| Experience | `Experience.tsx` | Timeline with a stop for every role: date and skills on one side, the work on the other. The gold bar travels down the line on scroll. Keep the jobs the same as in the CV |
 | Stack | `Stack.tsx` | A 3D drum of tools. Drag it, or pick a group |
 | Education | `Education.tsx` | Glass cards that turn towards the mouse |
 | Contact | `Contact.tsx` | Glass on the space background, without a solid colour. Behind it the lit edge of a planet rises on scroll and the gold bar travels over it. Form tilts into place, live time in Dhaka |
 | Footer | `Footer.tsx` | One glass panel: logo that builds itself, five page links, profile icons and back to top. Kept short on purpose |
+| CV page | `pages/Cv.tsx` | At `/cv`, opened with "View my CV" in the hero. A plain, professional CV on one glass panel, without images or client projects, and a button that downloads it |
 | 404 page | `pages/NotFound.tsx` | Logo with its bar sliding off |
+
+### The CV and its PDF
+
+The page `/cv` and the file `public/Saif-Uddin-Bijoy-CV.pdf` come from the same text: `cv`, `education` and `profile` in `src/data.ts`. `npm run cv` builds the site and prints the page to the PDF (`scripts/cv-pdf.mjs`). Run it after every change to that text, and check that the PDF is still one page. The print styles are at the end of `src/index.css`: dark text on white, A4, without the header, the space and the theme buttons.
+
+`vercel.json` sends `/cv` to the app, so the address also works when it is opened directly. A new page needs a line there too.
 
 ### Colours and light or dark mode
 
@@ -97,7 +106,7 @@ Add the class `glass` to a panel. It is clear glass with a slight blur and a bri
 
 `src/components/motion/` has `FlipHeading` (letters swing up in 3D), `WordReveal`, `Typed` (writes text letter by letter), `Magnetic` (buttons lean towards the mouse), `Tilt`, `Solid` (gives a shape real thickness), `Marker` (slides to the chosen button or link; use it instead of Framer Motion's `layout`, which measures wrong on the tilted 3D screens), `CountUp` and `useAutoplay` (runs a demo only while it is on screen, and stops when the visitor takes over).
 
-`src/components/SmoothScroll.tsx` makes the mouse wheel scroll softly with [Lenis](https://github.com/darkroomengineering/lenis) and lets links glide to their section. `lerp` sets how soft it is: a lower number is slower and softer. Touch screens keep their own scrolling. Do not add `scroll-behavior: smooth` in CSS, because the two work against each other. Give a panel that scrolls by itself the attribute `data-lenis-prevent`.
+`src/components/SmoothScroll.tsx` makes the mouse wheel scroll softly with [Lenis](https://github.com/darkroomengineering/lenis) and lets links glide to their section. `lerp` sets how soft it is: a lower number is slower and softer. Touch screens keep their own scrolling. Do not add `scroll-behavior: smooth` in CSS, because the two work against each other. Give a panel that scrolls by itself the attribute `data-lenis-prevent`. `PageScroll.tsx` opens another page at the top, and returns to the old position with Back.
 
 If the visitor's system asks for reduced motion, smooth scrolling, the opening and the custom cursor are off, the 3D name and the space background are still pictures and elements do not slide or turn.
 

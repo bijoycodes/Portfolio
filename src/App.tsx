@@ -7,10 +7,12 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import { Cursor } from "@/components/Cursor";
 import { GlassLight } from "@/components/GlassLight";
+import { PageScroll } from "@/components/PageScroll";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { ThemeProvider } from "@/theme/ThemeProvider";
 import Index from "./pages/Index";
+import Cv from "./pages/Cv";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,8 +33,10 @@ const App = () => (
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/cv" element={<Cv />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            <PageScroll />
           </BrowserRouter>
           <SmoothScroll />
           <ThemeSwitcher />

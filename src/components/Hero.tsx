@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { FileText } from "lucide-react";
 import { CountUp } from "@/components/motion/CountUp";
 import { Magnetic } from "@/components/motion/Magnetic";
@@ -128,10 +129,10 @@ export const Hero = () => {
               </Magnetic>
               <Magnetic>
                 <Button variant="outline" size="lg" asChild>
-                  <a href={profile.cv} target="_blank" rel="noopener noreferrer">
+                  <Link to="/cv">
                     <FileText />
                     View my CV
-                  </a>
+                  </Link>
                 </Button>
               </Magnetic>
             </div>

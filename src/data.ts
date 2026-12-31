@@ -40,7 +40,9 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/bijoycodes/",
   wordpress: "https://profiles.wordpress.org/bijoycodes/",
   facebook: "https://facebook.com/bijoycodes",
-  cv: "https://drive.google.com/file/d/1SXseXc7HFbceG5FFlRBF0YHepLOO_eE5/view?usp=sharing",
+  site: "https://bijoydev.vercel.app",
+  /** Made from the page /cv with `npm run cv` */
+  cvFile: "/Saif-Uddin-Bijoy-CV.pdf",
 };
 
 /** All sections are in the menu. Those with `inBar` are also in the header on large screens. */
@@ -213,7 +215,7 @@ export type Job = {
   skills: string[];
 };
 
-/** Newest first. The jobs follow the published CV (`profile.cv`). */
+/** Newest first. Keep the jobs the same as in `cv` below. */
 export const experience: Job[] = [
   {
     when: "Now",
@@ -293,6 +295,53 @@ export const education = [
 ];
 
 export const learning = { when: "Now", title: "Laravel, AI and automation", place: "What I'm learning alongside my work" };
+
+/** The page /cv. After a change here, run `npm run cv` to make the PDF again. */
+export const cv = {
+  title: "Full-Stack Developer and Team Lead",
+  summary:
+    "Full-stack developer and team lead with 4+ years of experience and more than 100 completed projects for international clients. I build custom WordPress plugins, WooCommerce solutions, React web apps and React Native mobile apps, and connect them to other systems through APIs. I lead a development team, still write code every day, and take projects from requirements to deployment.",
+  jobs: [
+    {
+      when: "2023 to present",
+      title: "Full Stack Developer and Head of the Custom Development Team",
+      place: "Forazitech, Dhaka",
+      points: [
+        "Lead the custom development team: assign tasks, review the work and solve technical issues.",
+        "Develop custom WordPress plugins, themes, WooCommerce solutions and REST API integrations for international clients.",
+        "Build client websites, internal ERP systems and web applications.",
+        "Build and maintain responsive Webflow websites with custom interactions and integrations.",
+        "Work directly with clients on requirements, the technical solution and progress until delivery.",
+      ],
+    },
+    {
+      when: "2022 to 2023",
+      title: "WordPress Developer",
+      place: "BdCalling",
+      points: [
+        "Managed several WordPress projects from requirements through development to final delivery.",
+        "Worked as Key Account Manager for six months: client communication, requirements, project planning and delivery.",
+        "Worked with developers and clients to solve technical and project problems.",
+      ],
+    },
+  ],
+  projects: [
+    { ...plugins.keycard, text: "Connects AI apps such as Claude Code, Cursor and ChatGPT to a WordPress site over MCP. 18 tools, a separate key for every app, and a log of every action." },
+    { ...plugins.mcp, text: "Gives AI clients read access to WooCommerce products and orders through one REST endpoint." },
+    { ...plugins.filter, text: "Filters products by category, price and attributes without a page reload." },
+    { ...plugins.worklog, text: "Daily work log for teams inside WordPress, with a list, a calendar and CSV export." },
+    { ...plugins.switcher, text: "Lets an administrator see the site as another user, and switch back with one click." },
+  ],
+  skills: [
+    { name: "Languages", items: "PHP, JavaScript (ES6+), TypeScript, Python, SQL, HTML, CSS" },
+    { name: "WordPress", items: "Plugin and theme development, WooCommerce, REST API, Elementor widgets" },
+    { name: "Web and mobile", items: "React, React Native, Tailwind CSS, Sass, GSAP, Webflow, Framer" },
+    { name: "Backend and hosting", items: "REST APIs, API integrations, MySQL, cPanel, VPS" },
+    { name: "AI and automation", items: "MCP servers, chatbots, RAG systems, n8n, Zapier" },
+    { name: "Tools", items: "Git, GitHub, Postman, ClickUp, Cursor, Claude Code" },
+    { name: "Learning now", items: "Laravel, AI and automation" },
+  ],
+};
 
 export type Tool = { name: string; path?: string };
 const tool = (name: string, icon?: { path: string }): Tool => ({ name, path: icon?.path });

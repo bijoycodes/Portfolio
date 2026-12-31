@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { useMedia } from "@/hooks/use-media";
+import { smooth } from "@/lib/scroll";
 
 const glide = (t: number) => (t < 0.5 ? 8 * t ** 4 : 1 - (-2 * t + 2) ** 4 / 2);
 
@@ -19,6 +20,7 @@ export const SmoothScroll = () => {
   useEffect(() => {
     if (still) return;
     const lenis = new Lenis({ autoRaf: true, lerp: 0.1, prevent: scrollsAlone });
+    smooth.lenis = lenis;
 
     const follow = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -37,6 +39,7 @@ export const SmoothScroll = () => {
     document.addEventListener("click", follow);
     return () => {
       document.removeEventListener("click", follow);
+      smooth.lenis = null;
       lenis.destroy();
     };
   }, [still]);
